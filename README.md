@@ -44,34 +44,43 @@ The goal of this project is to make playing Spyfall with friends quick and easy.
 
 ### Prerequisites
 
-- **Node.js** (v24 recommended)
-- **pnpm**
-- **Upstash Redis** account
+- **Node.js 24 LTS**, pinned in [`.node-version`](.node-version) (read by fnm and most Node version managers)
+- **pnpm via Corepack**, pinned by the `packageManager` field in [`package.json`](package.json)
+- **Upstash Redis** database
 - **Pusher Channels** app (optional, for instant updates)
 
 ### Setup
 
 1. **Clone the project:**
 
-   ```bash
+   ```sh
    git clone https://github.com/AidenCarrera/spyfall-clone.git
    cd spyfall-clone
    ```
 
-2. **Install dependencies:**
+2. **Select Node.js and pnpm:**
 
-   ```bash
+   ```sh
+   fnm use --install-if-missing   # reads .node-version
+   corepack enable                # once per Node install; provides the pinned pnpm
+   ```
+
+   Corepack ships with Node.js 24. Running `fnm install --corepack-enabled` enables it automatically for new installs.
+
+3. **Install dependencies:**
+
+   ```sh
    pnpm install
    ```
 
-3. **Configure Environment Variables:**
-   Copy the example environment template:
+4. **Configure environment variables:**
+   Copy the example template (`cp` works in PowerShell and POSIX shells). `.env.local` is gitignored, so keep real credentials only there:
 
-   ```bash
+   ```sh
    cp .env.example .env.local
    ```
 
-   Add your Upstash Redis credentials to `.env.local`:
+   Add your Upstash Redis credentials to `.env.local`. They are required, and the server throws on startup without them:
 
    ```env
    UPSTASH_REDIS_REST_URL="your-redis-url"
@@ -87,11 +96,28 @@ The goal of this project is to make playing Spyfall with friends quick and easy.
    NEXT_PUBLIC_PUSHER_CLUSTER="your-cluster"
    ```
 
-4. **Run the app:**
-   ```bash
+   `SITE_URL` is optional. It sets the canonical URL used in metadata, `robots.txt`, and `sitemap.xml`, and defaults to the production domain.
+
+5. **Run the app:**
+
+   ```sh
    pnpm dev
    ```
+
    Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### Scripts
+
+| Command             | Description                                                   |
+| ------------------- | ------------------------------------------------------------- |
+| `pnpm dev`          | Start the development server                                  |
+| `pnpm build`        | Create a production build (also type-checks)                  |
+| `pnpm start`        | Serve the production build                                    |
+| `pnpm lint`         | Lint with Oxlint                                              |
+| `pnpm typecheck`    | Generate Next.js route types, then type-check with `tsc`      |
+| `pnpm format`       | Format all files with Prettier                                |
+| `pnpm format:check` | Check formatting without writing                              |
+| `pnpm check`        | Run `format:check`, `lint`, and `typecheck` (run before a PR) |
 
 ---
 

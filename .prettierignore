@@ -1,8 +1,3 @@
-.next/
-.pnpm-store/
-out/
-build/
-coverage/
-next-env.d.ts
+# Prettier already skips everything in .gitignore (.next/, next-env.d.ts,
+# *.tsbuildinfo, etc.). List only tracked files it should leave alone here.
 pnpm-lock.yaml
-*.tsbuildinfo

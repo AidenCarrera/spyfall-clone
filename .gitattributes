@@ -1,0 +1,3 @@
+# Store text files with LF and check them out with LF on every OS, regardless
+# of each machine's core.autocrlf setting. Prettier also expects LF.
+* text=auto eol=lf
