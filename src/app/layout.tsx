@@ -19,6 +19,8 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  // Mostly used in lobbies, so other pages shouldn't wait on it.
+  preload: false,
 });
 
 const bigShoulders = Big_Shoulders({
@@ -39,22 +41,12 @@ const bigShouldersStencil = Big_Shoulders_Stencil({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Spyfall - Free Multiplayer Party Game",
+    default: "Spyfall Online - Free Multiplayer Party Game",
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   category: "game",
-  keywords: [
-    "spyfall",
-    "spyfall online",
-    "play spyfall online",
-    "party game",
-    "social deduction",
-    "online party game",
-    "multiplayer browser game",
-    "spy game",
-  ],
   authors: [{ name: SITE_NAME }],
   creator: SITE_NAME,
   // Pages should not define `openGraph` themselves, as that would replace all of

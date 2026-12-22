@@ -3,7 +3,8 @@ import { LobbyClient } from "./LobbyClient";
 
 export const metadata: Metadata = {
   title: "Lobby",
-  description: "A private Spyfall game lobby shared by invitation.",
+  description:
+    "A private Spyfall game. Open the link and enter your name to join, with no account or download.",
   robots: { index: false, follow: false },
 };
 

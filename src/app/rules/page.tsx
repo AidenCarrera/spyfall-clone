@@ -5,14 +5,15 @@ import { buttonClassName } from "@/components/Button";
 import { CardBack, SampleSpyCard } from "@/components/cards/PlayingCard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SpyMark } from "@/components/SpyMark";
+import { LOCATION_PACKS } from "@/lib/locations";
 import { BriefingCard } from "./BriefingCard";
 import { RulesBackLink } from "./RulesBackLink";
 import { RulesSection } from "./RulesSection";
 
 export const metadata: Metadata = {
-  title: "Rules",
+  title: { absolute: "Spyfall Rules: How to Play, Questions, and Roles" },
   description:
-    "Learn how to play Spyfall online, including game setup, roles, questioning, accusations, win conditions, and strategy tips.",
+    "How to play Spyfall: setup, how a round works, and how each side wins, plus example questions to ask and the full list of locations and roles.",
   alternates: { canonical: "/rules" },
 };
 
@@ -55,14 +56,17 @@ const faqs = [
   {
     question: "Is Spyfall Online free?",
     answer:
-      "Yes. Spyfall Online is completely free to play in your browser and requires no downloads or account.",
+      "Yes. Spyfall Online is free to play in your browser, with no ads, downloads, or account.",
   },
   {
-    question: "Can we play remotely?",
+    question: "Can we play remotely over Teams, Zoom, or Discord?",
     answer:
-      "Yes. Every player joins the same room from their own device using the room code or invite link, making Spyfall easy to play together from anywhere.",
+      "Yes. Start a call, create a room, and paste the invite link into the chat. Everyone opens it in their own browser and asks questions out loud on the call. If you share your screen, keep your card out of view.",
   },
 ];
+
+const jumpLinkClassName =
+  "text-paper-100 underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white";
 
 export default function RulesPage() {
   return (
@@ -94,11 +98,22 @@ export default function RulesPage() {
             </p>
             <p>
               At the beginning of each round, every non-spy receives the same
-              secret location along with a unique role connected to it. The spy
-              does not know the location and must uncover it by carefully
-              listening to the conversation while avoiding suspicion. Meanwhile,
-              the non-spies work together to expose the spy without revealing
-              too many clues.
+              secret location along with a role connected to it. The spy does
+              not know the location and must uncover it by carefully listening
+              to the conversation while avoiding suspicion. Meanwhile, the
+              non-spies work together to expose the spy without revealing too
+              many clues.
+            </p>
+            <p>
+              Below is how to play, with{" "}
+              <a href="#questions" className={jumpLinkClassName}>
+                example questions to ask
+              </a>{" "}
+              and the full list of{" "}
+              <a href="#locations" className={jumpLinkClassName}>
+                locations and roles
+              </a>
+              .
             </p>
           </div>
         </header>
@@ -173,6 +188,31 @@ export default function RulesPage() {
           </div>
         </RulesSection>
 
+        <RulesSection id="questions" title="Questions to Ask">
+          <p className="mt-4 leading-relaxed text-ink-200">
+            These work for any location. Avoid questions that only fit one
+            place, like asking about the waves when the location is the Beach.
+          </p>
+          <div className="mt-6 grid gap-5 sm:grid-cols-2">
+            <BriefingCard tone="agent" title="For Non-Spies">
+              <li>What would you usually wear here?</li>
+              <li>What can you hear right now?</li>
+              <li>Would you bring a child here?</li>
+              <li>Who is in charge here?</li>
+              <li>What is the worst part of your day here?</li>
+              <li>How did you get here?</li>
+            </BriefingCard>
+            <BriefingCard tone="spy" title="For the Spy">
+              <li>Do you come here often?</li>
+              <li>Are you here for work or for fun?</li>
+              <li>Is it busier than usual today?</li>
+              <li>How long do you plan to stay?</li>
+              <li>Do you like the people here?</li>
+              <li>Would you come back tomorrow?</li>
+            </BriefingCard>
+          </div>
+        </RulesSection>
+
         <RulesSection id="ending" title="Ending the Round">
           <p className="mt-4 leading-relaxed text-ink-200">
             A round ends in one of three ways:
@@ -240,6 +280,33 @@ export default function RulesPage() {
               </article>
             ))}
           </div>
+        </RulesSection>
+
+        <RulesSection id="locations" title="Locations and Roles">
+          <p className="mt-4 leading-relaxed text-ink-200">
+            New rooms start with the Spyfall 1 locations, and the host can
+            choose any mix of both sets. In larger groups, more than one player
+            may have the same role.
+          </p>
+          {LOCATION_PACKS.map((pack) => (
+            <div key={pack.name} className="mt-8">
+              <h3 className="font-display text-2xl font-bold uppercase tracking-[0.03em] text-brass-300">
+                {pack.name.replace("spyfall", "Spyfall ")} locations
+              </h3>
+              <dl className="mt-3 grid gap-x-8 sm:grid-cols-2">
+                {pack.locations.map(({ location, roles }) => (
+                  <div key={location} className="border-t border-white/7 py-3">
+                    <dt className="font-semibold text-paper-50">{location}</dt>
+                    <dd className="mt-1 text-sm leading-relaxed text-ink-300">
+                      {/* Some roles are listed twice because two players can
+                          get them. */}
+                      {[...new Set(roles)].join(", ")}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
         </RulesSection>
 
         <section className="relative mt-4 overflow-hidden rounded-3xl border border-white/8 bg-ink-850 px-6 py-12 text-center shadow-[0_40px_80px_-40px_rgb(0_0_0/0.9)]">

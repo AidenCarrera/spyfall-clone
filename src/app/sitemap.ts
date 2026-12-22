@@ -2,21 +2,20 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  // Update a date when that page's content changes. Bing uses it to decide what
+  // to recrawl.
   return [
     {
       url: SITE_URL,
-      changeFrequency: "weekly",
-      priority: 1,
+      lastModified: "2026-12-22",
     },
     {
       url: `${SITE_URL}/rules`,
-      changeFrequency: "monthly",
-      priority: 0.8,
+      lastModified: "2026-12-22",
     },
     {
       url: `${SITE_URL}/privacy`,
-      changeFrequency: "yearly",
-      priority: 0.2,
+      lastModified: "2026-10-11",
     },
   ];
 }
