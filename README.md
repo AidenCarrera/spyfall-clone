@@ -108,16 +108,17 @@ The goal of this project is to make playing Spyfall with friends quick and easy.
 
 ### Scripts
 
-| Command             | Description                                                   |
-| ------------------- | ------------------------------------------------------------- |
-| `pnpm dev`          | Start the development server                                  |
-| `pnpm build`        | Create a production build (also type-checks)                  |
-| `pnpm start`        | Serve the production build                                    |
-| `pnpm lint`         | Lint with Oxlint                                              |
-| `pnpm typecheck`    | Generate Next.js route types, then type-check with `tsc`      |
-| `pnpm format`       | Format all files with Prettier                                |
-| `pnpm format:check` | Check formatting without writing                              |
-| `pnpm check`        | Run `format:check`, `lint`, and `typecheck` (run before a PR) |
+| Command             | Description                                                           |
+| ------------------- | --------------------------------------------------------------------- |
+| `pnpm dev`          | Start the development server                                          |
+| `pnpm build`        | Create a production build (also type-checks)                          |
+| `pnpm start`        | Serve the production build                                            |
+| `pnpm lint`         | Lint with Oxlint                                                      |
+| `pnpm typecheck`    | Generate Next.js route types, then type-check with `tsc`              |
+| `pnpm format`       | Format all files with Prettier                                        |
+| `pnpm format:check` | Check formatting without writing                                      |
+| `pnpm test`         | Run the unit tests with Vitest (no Redis needed)                      |
+| `pnpm check`        | Run `format:check`, `lint`, `typecheck`, and `test` (run before a PR) |
 
 ---
 
