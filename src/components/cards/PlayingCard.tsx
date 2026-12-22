@@ -3,9 +3,10 @@ import { MapPin } from "lucide-react";
 import { SpyMark } from "@/components/SpyMark";
 import { cn } from "@/lib/ui";
 
-// Cards use container-query units (cqw) to scale across layouts.
+// Cards fill the width they are given. Everything on them is sized in
+// container-query units (cqw), so it scales along.
 const cardShell =
-  "@container relative size-full overflow-hidden rounded-[7%/5%] shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_30px_60px_-24px_rgb(0_0_0/0.85),0_12px_24px_-12px_rgb(0_0_0/0.6)]";
+  "@container relative aspect-5/7 w-full overflow-hidden rounded-[7%/5%] shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_30px_60px_-24px_rgb(0_0_0/0.85),0_12px_24px_-12px_rgb(0_0_0/0.6)]";
 
 /** Calculates container-query font size based on the longest word. */
 export function cardTitleSize(text: string, scale: "role" | "location") {
@@ -29,10 +30,10 @@ function CornerMarks({
 }) {
   return (
     <div aria-hidden="true" className={className}>
-      <span className="absolute left-[8.5%] top-[6.5%] flex w-[8%] [&>*]:w-full">
+      <span className="absolute left-[8.5%] top-[6.5%] flex w-[8%] *:w-full">
         {children}
       </span>
-      <span className="absolute bottom-[6.5%] right-[8.5%] flex w-[8%] rotate-180 [&>*]:w-full">
+      <span className="absolute bottom-[6.5%] right-[8.5%] flex w-[8%] rotate-180 *:w-full">
         {children}
       </span>
     </div>
@@ -60,15 +61,9 @@ export function CardBack({
   );
 }
 
-export function PaperFace({
-  className,
-  children,
-}: {
-  className?: string;
-  children?: ReactNode;
-}) {
+export function PaperFace({ children }: { children?: ReactNode }) {
   return (
-    <div className={cn(cardShell, "paper-stock text-ink-900", className)}>
+    <div className={cn(cardShell, "paper-stock text-ink-900")}>
       <div className="absolute inset-[5%] rounded-[5.5%/4%] border-[0.5cqw] border-ink-900/20" />
       <CornerMarks className="text-crimson-600">
         <MapPin strokeWidth={2.5} />
@@ -78,19 +73,12 @@ export function PaperFace({
   );
 }
 
-export function SpyFace({
-  className,
-  children,
-}: {
-  className?: string;
-  children?: ReactNode;
-}) {
+export function SpyFace({ children }: { children?: ReactNode }) {
   return (
     <div
       className={cn(
         cardShell,
         "bg-ink-900 bg-[radial-gradient(ellipse_at_50%_35%,rgb(217_43_57/0.3),transparent_65%),linear-gradient(170deg,var(--color-ink-800),var(--color-ink-950))] text-paper-100",
-        className,
       )}
     >
       <div className="absolute inset-[5%] rounded-[5.5%/4%] border-[0.5cqw] border-crimson-500/45" />

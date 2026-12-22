@@ -1,63 +1,58 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState } from "react";
 import { useRouter } from "next/navigation";
-import { LoaderCircle } from "lucide-react";
 import { createLobbyAction } from "@/app/actions";
 import { Button } from "@/components/Button";
-import { FormScreen } from "@/components/FormScreen";
 import { Input } from "@/components/Input";
 
+interface FormState {
+  name?: string;
+  error?: string;
+}
+
 export function CreateForm() {
-  const [name, setName] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
   const router = useRouter();
 
-  const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim()) {
-      setError("Please enter your name");
-      return;
-    }
+  const [state, createLobby, isPending] = useActionState(
+    async (_previous: FormState, formData: FormData): Promise<FormState> => {
+      const name = String(formData.get("name"));
+      if (!name.trim()) return { name, error: "Please enter your name" };
 
-    setIsLoading(true);
-    setError("");
-
-    try {
-      const result = await createLobbyAction(name.trim());
-      if (result.error) {
-        setError(result.error);
-      } else {
+      try {
+        const result = await createLobbyAction(name);
+        if (result.error) return { name, error: result.error };
         router.push(`/lobby/${result.code}`);
+        return { name };
+      } catch {
+        return { name, error: "Failed to create lobby" };
       }
-    } catch {
-      setError("Failed to create lobby");
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    },
+    {},
+  );
 
   return (
-    <FormScreen title="Create Game">
-      <form onSubmit={handleCreate} className="mt-7 space-y-6">
-        <Input
-          label="Your Name"
-          placeholder="Enter your display name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          error={error}
-          autoComplete="nickname"
-          autoFocus
-        />
+    <form action={createLobby} className="mt-7 space-y-6">
+      <Input
+        label="Your Name"
+        name="name"
+        placeholder="Enter your display name"
+        defaultValue={state.name}
+        error={isPending ? undefined : state.error}
+        autoComplete="nickname"
+        // oxlint-disable-next-line jsx-a11y/no-autofocus -- the page's only field
+        autoFocus
+      />
 
-        <Button type="submit" size="lg" fullWidth disabled={isLoading}>
-          {isLoading && (
-            <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />
-          )}
-          {isLoading ? "Creating..." : "Create Lobby"}
-        </Button>
-      </form>
-    </FormScreen>
+      <Button
+        type="submit"
+        size="lg"
+        fullWidth
+        isPending={isPending}
+        pendingLabel="Creating..."
+      >
+        Create Lobby
+      </Button>
+    </form>
   );
 }

@@ -1,32 +1,23 @@
-import React from "react";
+import { useId, type ComponentProps } from "react";
 import { CircleAlert } from "lucide-react";
 import { cn } from "@/lib/ui";
 
-interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  label?: string;
+interface InputProps extends ComponentProps<"input"> {
+  label: string;
   error?: string;
 }
 
-export const Input: React.FC<InputProps> = ({
-  label,
-  error,
-  className = "",
-  id,
-  ...props
-}) => {
-  const generatedId = React.useId();
-  const inputId = id || props.name || generatedId;
-  const errorId = `${inputId}-error`;
+export function Input({ label, error, className, ...props }: InputProps) {
+  const id = useId();
+  const errorId = `${id}-error`;
 
   return (
     <div className="w-full">
-      {label && (
-        <label htmlFor={inputId} className="eyebrow mb-2 block">
-          {label}
-        </label>
-      )}
+      <label htmlFor={id} className="eyebrow mb-2 block">
+        {label}
+      </label>
       <input
-        id={inputId}
+        id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
         className={cn(
@@ -43,10 +34,10 @@ export const Input: React.FC<InputProps> = ({
           role="alert"
           className="mt-2 flex animate-shake items-center gap-1.5 text-sm text-crimson-300"
         >
-          <CircleAlert aria-hidden="true" className="size-4 shrink-0" />
+          <CircleAlert className="size-4 shrink-0" />
           {error}
         </p>
       )}
     </div>
   );
-};
+}

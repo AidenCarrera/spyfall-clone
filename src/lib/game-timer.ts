@@ -1,20 +1,40 @@
-import type { ClientLobbyState } from "./lobby-state";
+export interface GameTimer {
+  isPaused: boolean;
+  /** Server time when the timer last started running. Unset while paused. */
+  timerStartTime?: number;
+  /** Milliseconds that had already elapsed by then. */
+  timerAccumulated?: number;
+}
 
-type TimerState = Pick<
-  ClientLobbyState,
-  "timerDuration" | "timerStartTime" | "timerAccumulated" | "isPaused"
->;
-
-/** Whole seconds left in the round, or null if the timer has not started. */
+/** Whole seconds left in a round of `timerDuration` minutes. */
 export function getSecondsRemaining(
-  { timerDuration, timerStartTime, timerAccumulated, isPaused }: TimerState,
+  {
+    timerDuration,
+    timerStartTime,
+    timerAccumulated = 0,
+  }: Partial<GameTimer> & { timerDuration: number },
   serverNow: number,
-): number | null {
-  let elapsedMs = timerAccumulated ?? 0;
-  if (!isPaused) {
-    if (!timerStartTime) return null;
-    elapsedMs += serverNow - timerStartTime;
-  }
+): number {
+  const runningMs = timerStartTime ? serverNow - timerStartTime : 0;
+  const remainingMs = timerDuration * 60_000 - timerAccumulated - runningMs;
+  return Math.max(0, Math.ceil(remainingMs / 1000));
+}
 
-  return Math.max(0, Math.ceil((timerDuration * 60_000 - elapsedMs) / 1000));
+/**
+ * Pauses a running timer or resumes a paused one. The server and the UI share
+ * this, so the clock does not jump when the server confirms a pause.
+ */
+export function toggleTimer(
+  { isPaused, timerStartTime, timerAccumulated = 0 }: GameTimer,
+  serverNow: number,
+): GameTimer {
+  if (isPaused) {
+    return { isPaused: false, timerStartTime: serverNow, timerAccumulated };
+  }
+  return {
+    isPaused: true,
+    timerStartTime: undefined,
+    timerAccumulated:
+      timerAccumulated + serverNow - (timerStartTime ?? serverNow),
+  };
 }

@@ -1,26 +1,19 @@
 import type { Metadata } from "next";
+import { FormScreen } from "@/components/FormScreen";
 import { CreateForm } from "./CreateForm";
-
-const description =
-  "Create a private Spyfall room and invite friends with a shareable game code.";
 
 export const metadata: Metadata = {
   title: "Create Game",
-  description,
-  alternates: {
-    canonical: "/create",
-  },
-  robots: {
-    index: false,
-    follow: true,
-  },
-  openGraph: {
-    title: "Create Game | Spyfall",
-    description,
-    url: "/create",
-  },
+  description:
+    "Create a private Spyfall room and invite friends with a shareable game code.",
+  alternates: { canonical: "/create" },
+  robots: { index: false, follow: true },
 };
 
 export default function CreatePage() {
-  return <CreateForm />;
+  return (
+    <FormScreen title="Create Game">
+      <CreateForm />
+    </FormScreen>
+  );
 }

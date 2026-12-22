@@ -7,7 +7,7 @@ import {
   session,
 } from "@/test/helpers";
 import { getSecondsRemaining } from "./game-timer";
-import { findLocation } from "./locations";
+import { ALL_LOCATIONS } from "./locations";
 import { store, type GameStatus, type Lobby } from "./store";
 
 const names = (lobby: Lobby) => lobby.players.map((p) => p.name);
@@ -35,7 +35,9 @@ describe("starting a game", () => {
       expect(spyPlayers).toHaveLength(spies);
       expect(spyPlayers.every((p) => p.role === undefined)).toBe(true);
 
-      const { roles } = findLocation(lobby.location)!;
+      const { roles } = ALL_LOCATIONS.find(
+        (l) => l.location === lobby.location,
+      )!;
       const dealt = lobby.players.filter((p) => !p.isSpy).map((p) => p.role!);
       expect(dealt).toHaveLength(players - spies);
       expect(roles).toEqual(expect.arrayContaining(dealt));

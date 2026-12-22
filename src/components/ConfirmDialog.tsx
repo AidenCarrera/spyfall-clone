@@ -1,5 +1,3 @@
-"use client";
-
 import {
   createContext,
   useContext,
@@ -8,12 +6,12 @@ import {
   type ReactNode,
 } from "react";
 import { TriangleAlert } from "lucide-react";
+import { cn } from "@/lib/ui";
 import { Button } from "./Button";
 import { Modal } from "./Modal";
-import { cn } from "@/lib/ui";
 
 interface ConfirmOptions {
-  message: ReactNode;
+  message: string;
   confirmLabel: string;
   tone?: "danger" | "primary";
 }
@@ -31,7 +29,7 @@ export function useConfirm(): Confirm {
 }
 
 export function ConfirmProvider({ children }: { children: ReactNode }) {
-  // Keep options mounted while dialog animates out
+  // Kept after closing, so the text stays put while the dialog animates out.
   const [options, setOptions] = useState<ConfirmOptions | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const resolveRef = useRef<((confirmed: boolean) => void) | null>(null);
@@ -40,7 +38,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
     resolveRef.current?.(false);
     setOptions(nextOptions);
     setIsOpen(true);
-    return new Promise<boolean>((resolve) => {
+    return new Promise((resolve) => {
       resolveRef.current = resolve;
     });
   };
@@ -81,14 +79,11 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
             {options?.message}
           </p>
         </div>
-        <div className="grid grid-cols-2 gap-3 border-t border-white/[0.07] p-4">
+        <div className="grid grid-cols-2 gap-3 border-t border-white/7 p-4">
           <Button variant="secondary" onClick={() => settle(false)}>
             Cancel
           </Button>
-          <Button
-            variant={tone === "danger" ? "danger" : "primary"}
-            onClick={() => settle(true)}
-          >
+          <Button variant={tone} onClick={() => settle(true)}>
             {options?.confirmLabel}
           </Button>
         </div>

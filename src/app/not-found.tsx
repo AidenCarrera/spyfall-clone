@@ -8,17 +8,13 @@ export default function NotFound() {
       <div className="w-full max-w-md text-center">
         <div aria-hidden="true" className="relative mx-auto h-36 w-44">
           <div className="absolute left-3 top-2 w-22 -rotate-12 animate-rise-in">
-            <div className="aspect-[5/7]">
-              <CardBack />
-            </div>
+            <CardBack />
           </div>
           <div
-            className="absolute right-3 top-0 w-22 rotate-[10deg] animate-rise-in"
+            className="absolute right-3 top-0 w-22 rotate-10 animate-rise-in"
             style={{ animationDelay: "120ms" }}
           >
-            <div className="aspect-[5/7]">
-              <SampleSpyCard />
-            </div>
+            <SampleSpyCard />
           </div>
         </div>
         <p className="mt-10 font-stencil text-2xl font-black tracking-[0.2em] text-crimson-400">

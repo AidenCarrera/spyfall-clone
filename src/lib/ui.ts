@@ -1,9 +1,6 @@
 import type { CSSProperties } from "react";
-import { twMerge, type ClassNameValue } from "tailwind-merge";
 
-export function cn(...classes: ClassNameValue[]) {
-  return twMerge(...classes);
-}
+export { twMerge as cn } from "tailwind-merge";
 
 /** Delays entrance animations so sibling elements cascade in. */
 export function stagger(index: number, stepMs = 70): CSSProperties {

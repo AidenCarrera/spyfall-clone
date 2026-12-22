@@ -1,28 +1,20 @@
-import type { ReactNode } from "react";
-import type { Metadata, Route } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Gavel, Hourglass, LogIn, MapPin, Plus, Target } from "lucide-react";
-import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
+import { Gavel, Hourglass, LogIn, Plus, Target } from "lucide-react";
 import { BackLink } from "@/components/BackLink";
 import { buttonClassName } from "@/components/Button";
-import { SampleSpyCard, CardBack } from "@/components/cards/PlayingCard";
+import { CardBack, SampleSpyCard } from "@/components/cards/PlayingCard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SpyMark } from "@/components/SpyMark";
 import { LOBBY_CODE_PATTERN } from "@/lib/lobby-code";
-import { cn } from "@/lib/ui";
+import { BriefingCard } from "./BriefingCard";
+import { RulesSection } from "./RulesSection";
 
 export const metadata: Metadata = {
   title: "Rules",
   description:
     "Learn how to play Spyfall online, including game setup, roles, questioning, accusations, win conditions, and strategy tips.",
-  alternates: {
-    canonical: "/rules",
-  },
-  openGraph: {
-    title: `Rules | ${SITE_NAME}`,
-    description: SITE_DESCRIPTION,
-    url: "/rules",
-  },
+  alternates: { canonical: "/rules" },
 };
 
 const setupSteps = [
@@ -73,119 +65,16 @@ const faqs = [
   },
 ];
 
-function getReturnPath(returnTo: string | string[] | undefined): Route {
-  if (typeof returnTo !== "string") return "/";
-
-  const match = returnTo.match(/^\/lobby\/([^/?#]+)$/);
-  const lobbyCode = match?.[1];
-
-  // Validated as /lobby/<valid code> for typedRoutes
-  return lobbyCode && LOBBY_CODE_PATTERN.test(lobbyCode.toUpperCase())
-    ? (returnTo as Route)
-    : "/";
-}
-
-function RulesSection({
-  id,
-  title,
-  children,
-}: {
-  id: string;
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <section
-      aria-labelledby={id}
-      className="relative py-12 before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-linear-to-r before:from-white/12 before:via-white/[0.06] before:to-transparent"
-    >
-      <h2
-        id={id}
-        className="font-display text-4xl font-extrabold uppercase tracking-[0.03em] text-paper-50 sm:text-5xl"
-      >
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
-
-function BriefingCard({
-  tone,
-  title,
-  children,
-}: {
-  tone: "agent" | "spy";
-  title: string;
-  children: ReactNode;
-}) {
-  const isSpy = tone === "spy";
-  return (
-    <div
-      className={cn(
-        "relative overflow-hidden rounded-2xl p-6 shadow-[0_24px_48px_-24px_rgb(0_0_0/0.9)] sm:p-7",
-        isSpy
-          ? "bg-ink-900 text-ink-200 ring-1 ring-crimson-500/35"
-          : "paper-stock text-ink-800",
-      )}
-    >
-      <div
-        aria-hidden="true"
-        className={cn(
-          "pointer-events-none absolute inset-2 rounded-xl border",
-          isSpy ? "border-crimson-500/25" : "border-ink-900/15",
-        )}
-      />
-      <div className="relative">
-        <h3
-          className={cn(
-            "flex items-center gap-3 font-display text-2xl font-extrabold uppercase tracking-[0.04em]",
-            isSpy ? "text-crimson-300" : "text-ink-900",
-          )}
-        >
-          <span
-            aria-hidden="true"
-            className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-full ring-1",
-              isSpy
-                ? "bg-crimson-500/15 text-crimson-400 ring-crimson-400/30"
-                : "bg-crimson-600/10 text-crimson-600 ring-crimson-600/25",
-            )}
-          >
-            {isSpy ? (
-              <SpyMark className="size-5" />
-            ) : (
-              <MapPin className="size-4.5" strokeWidth={2.5} />
-            )}
-          </span>
-          {title}
-        </h3>
-        <ul
-          className={cn(
-            "mt-4 space-y-2 pl-5 leading-relaxed [&>li]:list-disc [&>li]:pl-1",
-            isSpy ? "marker:text-crimson-400" : "marker:text-crimson-600",
-          )}
-        >
-          {children}
-        </ul>
-      </div>
-    </div>
-  );
-}
-
-export default async function RulesPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ returnTo?: string | string[] }>;
-}) {
-  const returnPath = getReturnPath((await searchParams).returnTo);
-  const isReturningToLobby = returnPath !== "/";
+export default async function RulesPage({ searchParams }: PageProps<"/rules">) {
+  // Set when the rules were opened from a lobby.
+  const { code } = await searchParams;
+  const isFromLobby = typeof code === "string" && LOBBY_CODE_PATTERN.test(code);
 
   return (
     <main className="px-4 py-10 sm:py-14">
       <article className="mx-auto max-w-3xl">
-        <BackLink href={returnPath}>
-          {isReturningToLobby ? "Return to lobby or game" : "Back to Spyfall"}
+        <BackLink href={isFromLobby ? `/lobby/${code}` : "/"}>
+          {isFromLobby ? "Return to lobby or game" : "Back to Spyfall"}
         </BackLink>
 
         <header className="mt-10 pb-12">
@@ -198,14 +87,10 @@ export default async function RulesPage({
               className="relative hidden h-32 w-36 shrink-0 sm:block"
             >
               <div className="absolute left-0 top-3 w-20 -rotate-12">
-                <div className="aspect-[5/7]">
-                  <CardBack />
-                </div>
+                <CardBack />
               </div>
-              <div className="absolute right-0 top-0 w-20 rotate-[8deg]">
-                <div className="aspect-[5/7]">
-                  <SampleSpyCard />
-                </div>
+              <div className="absolute right-0 top-0 w-20 rotate-8">
+                <SampleSpyCard />
               </div>
             </div>
           </div>
@@ -226,11 +111,11 @@ export default async function RulesPage({
         </header>
 
         <RulesSection id="setup" title="Game Setup">
-          <ol className="relative mt-8 space-y-3 before:absolute before:bottom-6 before:left-[1.4375rem] before:top-6 before:w-px before:bg-linear-to-b before:from-brass-400/40 before:to-brass-400/5">
+          <ol className="relative mt-8 space-y-3 before:absolute before:bottom-6 before:left-5.75 before:top-6 before:w-px before:bg-linear-to-b before:from-brass-400/40 before:to-brass-400/5">
             {setupSteps.map((step, index) => (
               <li
                 key={step}
-                className="relative flex gap-4 rounded-2xl border border-white/[0.07] bg-ink-850/80 p-3 pr-5"
+                className="relative flex gap-4 rounded-2xl border border-white/7 bg-ink-850/80 p-3 pr-5"
               >
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-brass-400/30 bg-ink-900 font-display text-lg font-bold text-brass-300 shadow-[0_0_0_4px_var(--color-ink-850)]">
                   {index + 1}
@@ -303,7 +188,7 @@ export default async function RulesPage({
             {roundEndings.map((ending) => (
               <article
                 key={ending.title}
-                className="grid gap-4 rounded-2xl border border-white/[0.07] bg-ink-850/80 p-5 sm:grid-cols-[auto_1fr] sm:p-6"
+                className="grid gap-4 rounded-2xl border border-white/7 bg-ink-850/80 p-5 sm:grid-cols-[auto_1fr] sm:p-6"
               >
                 <span
                   aria-hidden="true"
@@ -350,7 +235,7 @@ export default async function RulesPage({
         </RulesSection>
 
         <RulesSection id="faq" title="Frequently Asked Questions">
-          <div className="mt-6 divide-y divide-white/[0.07] overflow-hidden rounded-2xl border border-white/[0.07] bg-ink-850/80">
+          <div className="mt-6 divide-y divide-white/7 overflow-hidden rounded-2xl border border-white/7 bg-ink-850/80">
             {faqs.map((faq) => (
               <article key={faq.question} className="p-5 sm:p-6">
                 <h3 className="text-lg font-semibold text-paper-50">
@@ -364,22 +249,15 @@ export default async function RulesPage({
           </div>
         </RulesSection>
 
-        <section className="relative mt-4 overflow-hidden rounded-3xl border border-white/[0.08] bg-ink-850 px-6 py-12 text-center shadow-[0_40px_80px_-40px_rgb(0_0_0/0.9)]">
-          <SpyMark className="pointer-events-none absolute -bottom-8 -right-6 size-40 text-white/[0.03]" />
+        <section className="relative mt-4 overflow-hidden rounded-3xl border border-white/8 bg-ink-850 px-6 py-12 text-center shadow-[0_40px_80px_-40px_rgb(0_0_0/0.9)]">
+          <SpyMark className="pointer-events-none absolute -bottom-8 -right-6 size-40 text-white/3" />
           <div className="relative">
             <h2 className="font-display text-4xl font-extrabold uppercase tracking-[0.03em] text-paper-50">
               Ready to play?
             </h2>
             <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-              <Link
-                href="/create"
-                className={buttonClassName({ variant: "primary", size: "lg" })}
-              >
-                <Plus
-                  aria-hidden="true"
-                  className="size-5"
-                  strokeWidth={2.75}
-                />
+              <Link href="/create" className={buttonClassName({ size: "lg" })}>
+                <Plus className="size-5" strokeWidth={2.75} />
                 Create a game
               </Link>
               <Link
@@ -389,11 +267,7 @@ export default async function RulesPage({
                   size: "lg",
                 })}
               >
-                <LogIn
-                  aria-hidden="true"
-                  className="size-5"
-                  strokeWidth={2.5}
-                />
+                <LogIn className="size-5" strokeWidth={2.5} />
                 Join a game
               </Link>
             </div>
