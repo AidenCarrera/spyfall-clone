@@ -32,7 +32,7 @@ jobs:
           cache: true
           require-lockfile: true
 
-      - name: Check formatting, lint, and types
+      - name: Check formatting, lint, types, and tests
         run: pnpm check
 
       - name: Build

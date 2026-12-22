@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { getSecondsRemaining } from "@/lib/game-timer";
 import type { ClientLobbyState } from "@/lib/lobby-state";
 
 function formatTime(seconds: number) {
@@ -32,22 +33,16 @@ export function useGameTimer(lobby?: ClientLobbyState) {
     if (lobby?.status !== "IN_PROGRESS") return;
 
     const tick = () => {
-      const totalDurationMs = lobby.timerDuration * 60 * 1000;
-      const accumulatedMs = lobby.timerAccumulated ?? 0;
-
-      let elapsedMs;
-      if (lobby.isPaused) {
-        elapsedMs = accumulatedMs;
-      } else if (lobby.timerStartTime) {
-        const adjustedNow = Date.now() + (serverOffsetRef.current ?? 0);
-        elapsedMs = adjustedNow - lobby.timerStartTime + accumulatedMs;
-      } else {
-        return;
-      }
-
-      setSecondsRemaining(
-        Math.max(0, Math.ceil((totalDurationMs - elapsedMs) / 1000)),
+      const remaining = getSecondsRemaining(
+        {
+          timerDuration: lobby.timerDuration,
+          timerStartTime: lobby.timerStartTime,
+          timerAccumulated: lobby.timerAccumulated,
+          isPaused: lobby.isPaused,
+        },
+        Date.now() + (serverOffsetRef.current ?? 0),
       );
+      if (remaining !== null) setSecondsRemaining(remaining);
     };
 
     tick();
