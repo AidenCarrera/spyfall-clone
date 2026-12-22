@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Gavel, Hourglass, LogIn, Plus, Target } from "lucide-react";
-import { BackLink } from "@/components/BackLink";
 import { buttonClassName } from "@/components/Button";
 import { CardBack, SampleSpyCard } from "@/components/cards/PlayingCard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SpyMark } from "@/components/SpyMark";
-import { LOBBY_CODE_PATTERN } from "@/lib/lobby-code";
 import { BriefingCard } from "./BriefingCard";
+import { RulesBackLink } from "./RulesBackLink";
 import { RulesSection } from "./RulesSection";
 
 export const metadata: Metadata = {
@@ -65,17 +64,11 @@ const faqs = [
   },
 ];
 
-export default async function RulesPage({ searchParams }: PageProps<"/rules">) {
-  // Set when the rules were opened from a lobby.
-  const { code } = await searchParams;
-  const isFromLobby = typeof code === "string" && LOBBY_CODE_PATTERN.test(code);
-
+export default function RulesPage() {
   return (
     <main className="px-4 py-10 sm:py-14">
       <article className="mx-auto max-w-3xl">
-        <BackLink href={isFromLobby ? `/lobby/${code}` : "/"}>
-          {isFromLobby ? "Return to lobby or game" : "Back to Spyfall"}
-        </BackLink>
+        <RulesBackLink />
 
         <header className="mt-10 pb-12">
           <div className="flex items-end justify-between gap-6">
