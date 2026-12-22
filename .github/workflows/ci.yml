@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  # New commits cancel the PR's previous run. Pushes to main each get their own
+  # group, so every commit there is fully checked.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  check-and-build:
+    name: Check and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Versions come from `packageManager` in package.json and .node-version.
+      - name: Install pnpm, Node.js, and dependencies
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          require-lockfile: true
+
+      - name: Check formatting, lint, and types
+        run: pnpm check
+
+      - name: Build
+        run: pnpm build
+        env:
+          # The build only needs these to be set; it never connects to Redis.
+          UPSTASH_REDIS_REST_URL: https://redis.invalid
+          UPSTASH_REDIS_REST_TOKEN: placeholder
