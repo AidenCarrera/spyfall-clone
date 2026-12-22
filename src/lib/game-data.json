@@ -1,63 +1,67 @@
 {
   "spyfall1": [
     {
-      "location": "Aeroplane",
+      "location": "Airplane",
       "roles": [
         "First Class Passenger",
-        "On-board Security",
-        "Serviceman",
-        "Economy Class Passenger",
+        "Air Marshal",
+        "Mechanic",
+        "Coach Passenger",
         "Flight Attendant",
-        "Secondary Pilot",
-        "Captain"
+        "Co-Pilot",
+        "Captain",
+        "Bratty Kid"
       ]
     },
     {
       "location": "Bank",
       "roles": [
-        "Armoured Car Driver",
+        "Armored Car Driver",
         "Manager",
-        "Consultant",
+        "Loan Officer",
         "Customer",
         "Robber",
         "Security Guard",
-        "Clerk"
+        "Teller"
       ]
     },
     {
       "location": "Beach",
       "roles": [
-        "Beach Waitress",
-        "Kite Surfer",
+        "Waiter",
+        "Surfer",
         "Lifeguard",
-        "Mugger",
-        "Beach Goer",
-        "Beach Photographer",
-        "Ice Cream Van Driver"
+        "Metal Detectorist",
+        "Sunbather",
+        "Photographer",
+        "Ice Cream Truck Driver",
+        "Tourist"
       ]
     },
     {
-      "location": "Boulevard Theatre",
+      "location": "Broadway Theater",
       "roles": [
-        "Coat Check Assistant",
-        "Prompter",
-        "Cash Assistant",
-        "Visitor",
+        "Coat Check Attendant",
+        "Stage Manager",
+        "Ticket Seller",
+        "Audience Member",
         "Director",
         "Actor",
-        "Crewman"
+        "Stagehand",
+        "Musician"
       ]
     },
     {
       "location": "Casino",
       "roles": [
-        "Publican",
-        "Head Security Guard",
-        "Muscle",
+        "Bartender",
+        "Security Guard",
+        "Bouncer",
         "Manager",
         "Hustler",
         "Dealer",
-        "Gambler"
+        "Gambler",
+        "Tourist"
       ]
     },
     {
@@ -66,9 +70,9 @@
         "Priest",
         "Beggar",
         "Sinner",
-        "Parishioner",
+        "Churchgoer",
         "Tourist",
-        "Sponsor",
+        "Organist",
         "Choir Singer"
       ]
     },
@@ -78,58 +82,62 @@
         "Acrobat",
         "Animal Trainer",
         "Magician",
-        "Visitor",
+        "Audience Member",
         "Fire Eater",
         "Clown",
         "Juggler"
       ]
     },
     {
-      "location": "Corporate Party",
+      "location": "Office Party",
       "roles": [
         "Entertainer",
         "Manager",
-        "Unexpected Guest",
-        "Owner",
+        "Party Crasher",
+        "CEO",
         "Secretary",
         "Accountant",
-        "Delivery Boy"
+        "Delivery Driver",
+        "Intern"
       ]
     },
     {
-      "location": "Crusader Army",
+      "location": "Renaissance Fair",
       "roles": [
-        "Monk",
-        "Imprisoned Arab",
-        "Servant",
-        "Bishop",
-        "Squire",
-        "Archer",
-        "Knight"
+        "Jouster",
+        "King",
+        "Jester",
+        "Blacksmith",
+        "Fortune Teller",
+        "Turkey Leg Vendor",
+        "Musician",
+        "Tourist"
       ]
     },
     {
-      "location": "Wellness Centre",
+      "location": "Day Spa",
       "roles": [
         "Customer",
-        "Stylist",
-        "Masseuse",
+        "Hair Stylist",
+        "Massage Therapist",
         "Manicurist",
-        "Make-up Artist",
+        "Makeup Artist",
         "Dermatologist",
-        "Cosmetologist"
+        "Receptionist"
       ]
     },
     {
-      "location": "Consulate",
+      "location": "Embassy",
       "roles": [
         "Security Guard",
         "Secretary",
-        "Consul",
+        "Ambassador",
         "Government Official",
         "Tourist",
         "Refugee",
-        "Diplomat"
+        "Diplomat",
+        "Visa Applicant",
+        "Translator"
       ]
     },
     {
@@ -140,8 +148,9 @@
         "Anesthesiologist",
         "Intern",
         "Patient",
-        "Therapist",
-        "Surgeon"
+        "Paramedic",
+        "Surgeon",
+        "Janitor"
       ]
     },
     {
@@ -150,81 +159,86 @@
         "Concierge",
         "Security Guard",
         "Manager",
-        "Caretaker",
-        "Customer",
-        "Publican",
-        "Porter"
+        "Housekeeper",
+        "Guest",
+        "Bartender",
+        "Bellhop",
+        "Tourist"
       ]
     },
     {
-      "location": "Army Base",
+      "location": "Military Base",
       "roles": [
-        "Deserter",
+        "New Recruit",
         "Commander",
-        "Field Doctor",
+        "Medic",
         "Soldier",
         "Sniper",
         "Officer",
-        "Tank Engineer"
+        "Tank Driver",
+        "Cook"
       ]
     },
     {
-      "location": "Film Studio",
+      "location": "Movie Set",
       "roles": [
-        "Stunts-man",
+        "Stunt Double",
         "Sound Engineer",
-        "Cameraman",
+        "Camera Operator",
         "Director",
-        "Costume Artist",
+        "Costume Designer",
         "Actor",
-        "Producer"
+        "Producer",
+        "Makeup Artist"
       ]
     },
     {
-      "location": "Ocean Liner",
+      "location": "Cruise Ship",
       "roles": [
         "Wealthy Passenger",
         "Cook",
         "Captain",
-        "Barman",
+        "Bartender",
         "Musician",
         "Waiter",
-        "Serviceman"
+        "Mechanic",
+        "Tourist"
       ]
     },
     {
       "location": "Passenger Train",
       "roles": [
-        "Repairman",
-        "Border Patrol",
-        "Train Attendant",
+        "Mechanic",
+        "Snack Cart Attendant",
+        "Conductor",
         "Passenger",
-        "Restaurant Chef",
-        "Engineer",
-        "Stoker"
+        "Cook",
+        "Train Engineer",
+        "Stowaway",
+        "Tourist"
       ]
     },
     {
       "location": "Pirate Ship",
       "roles": [
         "Cook",
-        "Seaman",
-        "Slave",
+        "Sailor",
+        "Lookout",
         "Cannoneer",
-        "Bound Prisoner",
+        "Prisoner",
         "Cabin Boy",
-        "Brave Captain"
+        "Captain"
       ]
     },
     {
-      "location": "Polar Station",
+      "location": "Arctic Research Station",
       "roles": [
-        "Field Doctor",
+        "Doctor",
         "Geologist",
         "Expedition Leader",
         "Biologist",
-        "Radioman",
-        "Hydrologist",
+        "Radio Operator",
+        "Dog Sled Driver",
         "Meteorologist"
       ]
     },
@@ -234,8 +248,8 @@
         "Detective",
         "Lawyer",
         "Journalist",
-        "Criminalist",
-        "Archivist",
+        "Forensic Scientist",
+        "911 Dispatcher",
         "Patrol Officer",
         "Criminal"
       ]
@@ -245,35 +259,36 @@
       "roles": [
         "Musician",
         "Customer",
-        "Muscle",
-        "Hostess",
+        "Dishwasher",
+        "Host",
         "Head Chef",
         "Food Critic",
-        "Waiter"
+        "Waiter",
+        "Manager"
       ]
     },
     {
       "location": "School",
       "roles": [
-        "P.E. Teacher",
+        "Gym Teacher",
         "Student",
-        "Headmaster",
+        "Principal",
         "Security Guard",
-        "Cleaner",
-        "Canteen Lady",
-        "Repairman"
+        "Janitor",
+        "Lunch Lady",
+        "Maintenance Worker"
       ]
     },
     {
-      "location": "Service Station",
+      "location": "Auto Repair Shop",
       "roles": [
         "Manager",
-        "Tyre Specialist",
+        "Tire Technician",
         "Biker",
         "Car Owner",
-        "Car Wash Assistant",
-        "Electrician",
-        "Car Repairman"
+        "Receptionist",
+        "Tow Truck Driver",
+        "Mechanic"
       ]
     },
     {
@@ -294,22 +309,23 @@
         "Cook",
         "Commander",
         "Sonar Technician",
-        "Electronics Technician",
-        "Seaman",
-        "Radioman",
+        "Mechanic",
+        "Sailor",
+        "Radio Operator",
         "Navigator"
       ]
     },
     {
-      "location": "Supermarket",
+      "location": "Grocery Store",
       "roles": [
         "Customer",
-        "Cash Assistant",
+        "Cashier",
         "Butcher",
-        "Cleaner",
+        "Janitor",
         "Security Guard",
-        "Food Sample Hostess",
-        "Shelf Stocker"
+        "Sample Worker",
+        "Shelf Stocker",
+        "Manager"
       ]
     },
     {
@@ -318,33 +334,33 @@
         "Graduate Student",
         "Professor",
         "Dean",
-        "Psychologist",
-        "Repairman",
+        "Counselor",
+        "Maintenance Worker",
         "Student",
-        "Cleaner"
+        "Janitor"
       ]
     }
   ],
   "spyfall2": [
     {
-      "location": "Funfair",
+      "location": "Amusement Park",
       "roles": [
         "Ride Operator",
         "Parent",
-        "Food Salesperson",
-        "Cash Assistant",
-        "Happy Child",
-        "Annoying Child",
+        "Food Vendor",
+        "Cashier",
+        "Happy Kid",
+        "Bratty Kid",
         "Teenager",
-        "Cleaner",
+        "Janitor",
         "Security Guard",
-        "Parent"
+        "Mascot"
       ]
     },
     {
       "location": "Art Museum",
       "roles": [
-        "Ticket Salesman",
+        "Ticket Seller",
         "Student",
         "Visitor",
         "Teacher",
@@ -357,33 +373,33 @@
       ]
     },
     {
-      "location": "Sweets Factory",
+      "location": "Candy Factory",
       "roles": [
-        "Madcap Redhead",
-        "Pastry Chef",
+        "Eccentric Owner",
+        "Candy Maker",
         "Visitor",
-        "Taster",
-        "Truffle Maker",
-        "Taster",
-        "Supply Worker",
-        "Oompa Loompa",
-        "Inspector",
-        "Machine Assistant"
+        "Taste Tester",
+        "Chocolatier",
+        "Sugar-Crazed Kid",
+        "Delivery Driver",
+        "Packaging Worker",
+        "Health Inspector",
+        "Machine Operator"
       ]
     },
     {
       "location": "Cat Show",
       "roles": [
         "Judge",
-        "Cat-Handler",
-        "Animal Doctor",
+        "Cat Groomer",
+        "Veterinarian",
         "Security Guard",
         "Cat Trainer",
         "Crazy Cat Lady",
         "Animal Lover",
         "Cat Owner",
         "Cat",
-        "Cat"
+        "Dog in Disguise"
       ]
     },
     {
@@ -394,11 +410,11 @@
         "Grave Robber",
         "Poet",
         "Mourner",
-        "Gate Keeper",
-        "Deceased Person",
-        "Relative",
+        "Groundskeeper",
+        "Ghost",
+        "Widow",
         "Florist",
-        "Digger"
+        "Gravedigger"
       ]
     },
     {
@@ -407,13 +423,13 @@
         "Safety Inspector",
         "Miner",
         "Supervisor",
-        "Garbage Truck Assistant",
-        "Driller",
-        "Coordinator",
-        "Blasting Engineer",
-        "Miner",
-        "Solid Waste Engineer",
-        "Worker"
+        "Dump Truck Driver",
+        "Drill Operator",
+        "Elevator Operator",
+        "Explosives Expert",
+        "Rookie Miner",
+        "Geologist",
+        "Canary"
       ]
     },
     {
@@ -421,102 +437,104 @@
       "roles": [
         "Free-Roaming Toddler",
         "Contractor",
-        "Crane Driver",
+        "Crane Operator",
         "Trespasser",
-        "Safety Officer",
+        "Safety Inspector",
         "Electrician",
         "Engineer",
         "Architect",
-        "Tradesman",
-        "Tradesman"
+        "Carpenter",
+        "Plumber"
       ]
     },
     {
       "location": "Gaming Convention",
       "roles": [
-        "Blogger",
+        "Streamer",
         "Cosplayer",
         "Gamer",
-        "Exhibitor",
+        "Game Developer",
         "Collector",
-        "Child",
+        "Kid",
         "Security Guard",
         "Nerd",
-        "Shy Person",
-        "Famous Person"
+        "Shy Fan",
+        "Celebrity"
       ]
     },
     {
-      "location": "Petrol Station",
+      "location": "Gas Station",
       "roles": [
         "Car Enthusiast",
-        "Service Attendant",
-        "Shopkeep",
+        "Gas Attendant",
+        "Truck Driver",
         "Customer",
-        "Car Washer",
-        "Cash Assistant",
-        "Customer",
-        "Climate Change Activist",
-        "Service Attendant",
+        "Car Wash Attendant",
+        "Cashier",
+        "Road Tripper",
+        "Climate Activist",
+        "Lottery Player",
         "Manager"
       ]
     },
     {
-      "location": "Harbour Docks",
+      "location": "Shipping Port",
       "roles": [
-        "Dock-loader",
+        "Dockworker",
         "Salty Old Pirate",
         "Captain",
-        "Seaman",
-        "Dock-loader",
+        "Sailor",
+        "Crane Operator",
         "Fisherman",
-        "Exporter",
-        "Cargo Supervisor",
-        "Cargo Inspector",
+        "Truck Driver",
+        "Supervisor",
+        "Customs Officer",
         "Smuggler"
       ]
     },
     {
-      "location": "Ice Hockey Stadium",
+      "location": "Hockey Arena",
       "roles": [
         "Hockey Fan",
         "Doctor",
         "Hockey Player",
-        "Food Salesperson",
+        "Food Vendor",
         "Security Guard",
-        "Goaltender",
+        "Goalie",
         "Coach",
         "Referee",
         "Spectator",
-        "Hockey Player"
+        "Announcer",
+        "Zamboni Driver"
       ]
     },
     {
-      "location": "Gaol",
+      "location": "Prison",
       "roles": [
-        "Wrongly Accused Man",
-        "CCTV Operator",
+        "Innocent Inmate",
+        "Security Camera Operator",
         "Guard",
         "Visitor",
         "Lawyer",
-        "Cleaner",
+        "Janitor",
         "Warden",
         "Criminal",
-        "Prison Officer",
-        "Maniac"
+        "Cook",
+        "Maniac",
+        "Escape Artist"
       ]
     },
     {
       "location": "Jazz Club",
       "roles": [
-        "Muscle",
+        "Bouncer",
         "Drummer",
         "Pianist",
         "Saxophonist",
         "Singer",
-        "Jazz Fanatic",
+        "Jazz Fan",
         "Dancer",
-        "Barman",
+        "Bartender",
         "VIP",
         "Waiter"
       ]
@@ -524,7 +542,7 @@
     {
       "location": "Library",
       "roles": [
-        "Elderly Man",
+        "Old Man",
         "Journalist",
         "Author",
         "Volunteer",
@@ -532,59 +550,59 @@
         "Student",
         "Librarian",
         "Loudmouth",
-        "Book Fanatic",
+        "Bookworm",
         "Nerd"
       ]
     },
     {
-      "location": "Night Bar",
+      "location": "Nightclub",
       "roles": [
-        "Regular Patron",
-        "Publican",
-        "Security Guard",
+        "Regular Customer",
+        "Bartender",
+        "Bouncer",
         "Dancer",
-        "Courtesan",
+        "DJ",
         "Party Girl",
         "Model",
-        "Buff Bloke",
-        "Drunkard",
+        "Gym Bro",
+        "Drunk Guy",
         "Shy Person"
       ]
     },
     {
-      "location": "Race Track",
+      "location": "Racetrack",
       "roles": [
         "Team Owner",
-        "Racer",
+        "Race Car Driver",
         "Engineer",
         "Spectator",
-        "Referee",
-        "Repairman",
-        "Food Salesperson",
-        "Commentator",
-        "Bookmaker",
-        "Spectator"
+        "Race Official",
+        "Mechanic",
+        "Food Vendor",
+        "Announcer",
+        "Bookie",
+        "Sponsor"
       ]
     },
     {
       "location": "Retirement Home",
       "roles": [
-        "Relative",
-        "Cribbage Player",
-        "Elderly Person",
+        "Family Member",
+        "Bingo Player",
+        "Resident",
         "Nurse",
-        "Cleaner",
+        "Janitor",
         "Cook",
-        "Blind Person",
-        "Psychologist",
-        "Elderly Person",
-        "Nurse"
+        "Shuffleboard Champion",
+        "Therapist",
+        "Veteran",
+        "Volunteer"
       ]
     },
     {
       "location": "Rock Concert",
       "roles": [
-        "Dancer",
+        "Backup Dancer",
         "Singer",
         "Fan",
         "Guitarist",
@@ -593,82 +611,84 @@
         "Stage Diver",
         "Security Guard",
         "Bassist",
-        "Technical Support"
+        "Sound Engineer"
       ]
     },
     {
       "location": "Sightseeing Bus",
       "roles": [
-        "Elderly Man",
-        "Lone Tourist",
-        "Driver",
-        "Annoying Child",
+        "Old Man",
+        "Solo Traveler",
+        "Bus Driver",
+        "Bratty Kid",
         "Tourist",
         "Tour Guide",
         "Photographer",
-        "Tourist",
-        "Lost Person",
-        "Tourist"
+        "Honeymooner",
+        "Lost Tourist",
+        "Carsick Passenger"
       ]
     },
     {
       "location": "Stadium",
       "roles": [
         "Doctor",
-        "Hammer Thrower",
+        "Javelin Thrower",
         "Athlete",
-        "Commentator",
+        "Announcer",
         "Spectator",
         "Security Guard",
         "Referee",
-        "Food Salesperson",
+        "Food Vendor",
         "High Jumper",
         "Sprinter"
       ]
     },
     {
-      "location": "Underground",
+      "location": "Subway",
       "roles": [
         "Tourist",
-        "Train Driver",
-        "Ticket Inspector",
-        "Pregnant Lady",
+        "Train Operator",
+        "Transit Cop",
+        "Pregnant Woman",
         "Pickpocket",
-        "Cleaner",
+        "Janitor",
         "Businessman",
-        "Ticket Salesman",
-        "Elderly Lady",
-        "Blind Man"
+        "Station Agent",
+        "Old Lady",
+        "Street Musician",
+        "Commuter"
       ]
     },
     {
-      "location": "The U.N.",
+      "location": "United Nations",
       "roles": [
         "Diplomat",
         "Interpreter",
-        "Blowhard",
         "Tourist",
         "Napping Delegate",
         "Journalist",
         "Secretary of State",
         "Speaker",
         "Secretary-General",
-        "Lobbyist"
+        "Lobbyist",
+        "World Leader",
+        "Protester"
       ]
     },
     {
-      "location": "Vineyard",
+      "location": "Winery",
       "roles": [
-        "Gardener",
-        "Gourmet Guide",
+        "Grape Picker",
+        "Tour Guide",
         "Winemaker",
-        "Exporter",
-        "Butler",
+        "Wine Seller",
+        "Wedding Planner",
         "Wine Taster",
         "Sommelier",
-        "Wealthy Lord",
-        "Vineyard Manager",
-        "Enologist"
+        "Wealthy Owner",
+        "Manager",
+        "Grape Stomper"
       ]
     },
     {
@@ -683,7 +703,8 @@
         "Father of the Bride",
         "Wedding Crasher",
         "Best Man",
-        "Relative"
+        "Family Member",
+        "Drunk Uncle"
       ]
     },
     {
@@ -692,12 +713,12 @@
         "Zookeeper",
         "Visitor",
         "Photographer",
-        "Child",
-        "Animal Doctor",
+        "Kid",
+        "Veterinarian",
         "Tourist",
-        "Food Salesperson",
-        "Cash Assistant",
-        "Zookeeper",
+        "Food Vendor",
+        "Cashier",
+        "Escaped Monkey",
         "Researcher"
       ]
     }

@@ -24,6 +24,7 @@ export default function Home() {
             <h1>
               <Wordmark
                 animated
+                label="Spyfall Online"
                 className="text-[clamp(4.5rem,21vw,7.5rem)] lg:text-[8.5rem]"
               />
             </h1>

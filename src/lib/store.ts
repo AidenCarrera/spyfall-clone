@@ -246,14 +246,12 @@ export const store = {
       lobby.timerStartTime = Date.now();
       lobby.timerAccumulated = 0;
 
-      // Shuffling the players (rather than the roles) decides both who spies
-      // and which role each remaining player gets.
+      // Unshuffled, small groups would only ever get the first few roles.
+      const roles = shuffle(place.roles);
       shuffle(lobby.players).forEach((player, index) => {
         player.isSpy = index < spyCount;
         // Reuse role names when players outnumber the available roles.
-        player.role = player.isSpy
-          ? undefined
-          : place.roles[index % place.roles.length];
+        player.role = player.isSpy ? undefined : roles[index % roles.length];
       });
     }),
 

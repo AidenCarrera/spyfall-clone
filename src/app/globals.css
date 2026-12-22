@@ -103,7 +103,7 @@
 
   @keyframes rise-in {
     from {
-      opacity: 0;
+      opacity: var(--rise-from-opacity, 0);
       transform: translateY(16px);
     }
   }

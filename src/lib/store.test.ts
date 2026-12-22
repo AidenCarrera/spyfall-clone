@@ -61,6 +61,27 @@ describe("starting a game", () => {
     expect([...spies].sort()).toEqual(["Ann", "Bob", "Cy"]);
   });
 
+  it("deals every role a location has, even to a small group", async () => {
+    const [place] = ALL_LOCATIONS;
+    const code = await createLobby(3);
+    await store.updateSettings(code, session("Ann"), {
+      selectedLocations: [place!.location],
+    });
+    const dealt = new Set<string>();
+
+    // Two of the roles are dealt each round, so the odds of a fair deal missing
+    // one in 200 rounds are below 1e-20.
+    for (let round = 0; round < 200; round++) {
+      await store.startGame(code, session("Ann"));
+      for (const { role } of (await readLobby(code)).players) {
+        if (role) dealt.add(role);
+      }
+      await store.resetGame(code, session("Ann"));
+    }
+
+    expect([...dealt].sort()).toEqual([...place!.roles].sort());
+  });
+
   it("needs at least three players", async () => {
     const code = await createLobby(2);
 

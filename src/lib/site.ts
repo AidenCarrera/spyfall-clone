@@ -7,4 +7,4 @@ export const SITE_URL = (
 export const SITE_NAME = "Spyfall";
 
 export const SITE_DESCRIPTION =
-  "Play Spyfall online free with 3-12 friends. Create a private room, share the code, and find the spy—no account or download required.";
+  "Play Spyfall online with 3-12 players, free in your browser. Create a room, share the link, and find the spy. No ads, account, or download.";
