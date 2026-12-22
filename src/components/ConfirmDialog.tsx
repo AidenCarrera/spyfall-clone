@@ -2,7 +2,6 @@
 
 import {
   createContext,
-  useCallback,
   useContext,
   useRef,
   useState,
@@ -37,14 +36,14 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const resolveRef = useRef<((confirmed: boolean) => void) | null>(null);
 
-  const confirm = useCallback<Confirm>((nextOptions) => {
+  const confirm: Confirm = (nextOptions) => {
     resolveRef.current?.(false);
     setOptions(nextOptions);
     setIsOpen(true);
     return new Promise<boolean>((resolve) => {
       resolveRef.current = resolve;
     });
-  }, []);
+  };
 
   const settle = (confirmed: boolean) => {
     resolveRef.current?.(confirmed);

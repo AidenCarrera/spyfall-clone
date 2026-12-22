@@ -16,6 +16,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  reactCompiler: true,
   // Type-checks `Link` hrefs and `router.push` against real routes.
   typedRoutes: true,
   async headers() {

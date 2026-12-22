@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { MapPinned } from "lucide-react";
 import type { ClientLobbyState } from "@/lib/lobby-state";
 import { ALL_LOCATIONS } from "@/lib/locations";
@@ -13,10 +13,10 @@ interface LocationsReferenceProps {
 export function LocationsReference({ lobby }: LocationsReferenceProps) {
   const [crossedOff, setCrossedOff] = useState<Set<string>>(() => new Set());
 
-  const locationsInPlay = useMemo(() => {
-    const selected = new Set(lobby.selectedLocations);
-    return ALL_LOCATIONS.filter((loc) => selected.has(loc.location));
-  }, [lobby.selectedLocations]);
+  const selected = new Set(lobby.selectedLocations);
+  const locationsInPlay = ALL_LOCATIONS.filter((loc) =>
+    selected.has(loc.location),
+  );
 
   const toggleLocation = (location: string) => {
     setCrossedOff((current) => {
