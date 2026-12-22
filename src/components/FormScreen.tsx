@@ -26,19 +26,15 @@ export function FormScreen({
             aria-hidden="true"
             className="absolute left-1/2 top-0 h-24 w-28 -translate-x-1/2 -translate-y-1/2"
           >
-            <div className="absolute left-1/2 top-1 w-15 translate-x-[-20%] rotate-[9deg]">
-              <div className="aspect-[5/7]">
-                <PaperFace />
-              </div>
+            <div className="absolute left-1/2 top-1 w-15 translate-x-[-20%] rotate-9">
+              <PaperFace />
             </div>
-            <div className="absolute left-1/2 top-0 w-15 translate-x-[-80%] -rotate-[7deg]">
-              <div className="aspect-[5/7]">
-                <CardBack />
-              </div>
+            <div className="absolute left-1/2 top-0 w-15 translate-x-[-80%] -rotate-7">
+              <CardBack />
             </div>
           </div>
 
-          <h1 className="text-center font-display text-4xl font-extrabold uppercase tracking-[0.05em] text-paper-50">
+          <h1 className="text-center font-display text-4xl font-extrabold uppercase tracking-wider text-paper-50">
             {title}
           </h1>
           {children}

@@ -1,9 +1,7 @@
 @import "tailwindcss";
 
-/*
-  * Metric-adjusted system fallbacks to reduce layout shifts while display
-  * fonts load. Impact is preferred; Arial Bold covers systems without Impact.
-*/
+/* Metric-adjusted system fallbacks to reduce layout shifts while display fonts
+   load. Impact is preferred; Arial Bold covers systems without Impact. */
 @font-face {
   font-family: "Big Shoulders Fallback";
   src: local("Impact");
@@ -99,7 +97,6 @@
   --animate-flap-in: flap-in 0.7s var(--ease-bounce) backwards;
   --animate-letter-drop: letter-drop 0.9s var(--ease-bounce) backwards;
   --animate-shake: shake 0.45s ease-in-out;
-  --animate-float: float 7s ease-in-out infinite;
   --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
   --animate-flip-loop: flip-loop 1.8s var(--ease-snap) infinite;
   --animate-glow-pulse: glow-pulse 2.2s ease-out infinite;
@@ -146,16 +143,6 @@
     40%,
     80% {
       transform: translateX(5px);
-    }
-  }
-
-  @keyframes float {
-    0%,
-    100% {
-      translate: 0 0;
-    }
-    50% {
-      translate: 0 -8px;
     }
   }
 
@@ -240,26 +227,25 @@
 @utility spy-mark {
   display: inline-block;
   background-color: currentColor;
-  -webkit-mask: url("/Spy.png") center / contain no-repeat;
   mask: url("/Spy.png") center / contain no-repeat;
 }
 
 @layer base {
-  :root {
-    --background: var(--color-ink-900);
-    --foreground: var(--color-ink-100);
-    color-scheme: dark;
-  }
-
   html {
+    color-scheme: dark;
     background-color: var(--color-ink-950);
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    color: var(--foreground);
+    color: var(--color-ink-100);
     font-family: var(--font-sans);
     min-height: 100dvh;
+  }
+
+  /* Keep the page behind an open dialog from scrolling. */
+  body:has(dialog[open]) {
+    overflow: hidden;
   }
 
   ::selection {
@@ -272,8 +258,7 @@
     outline-offset: 3px;
   }
 
-  button:not(:disabled),
-  [role="button"]:not([aria-disabled="true"]) {
+  button:not(:disabled) {
     cursor: pointer;
   }
 }
@@ -351,6 +336,12 @@
   from {
     opacity: 0;
     transform: translate(-50%, 70%) rotate(0deg);
+  }
+}
+
+@keyframes float {
+  50% {
+    translate: 0 -8px;
   }
 }
 

@@ -1,14 +1,14 @@
-import { redis } from "./redis";
-import { notifyLobbyChanged } from "./realtime";
-import { DEFAULT_LOCATION_NAMES, findLocation } from "./locations";
-import { generateLobbyCode, normalizeLobbyCode } from "./lobby-code";
 import {
   DEFAULT_SPY_COUNT,
   DEFAULT_TIMER_MINUTES,
   MAX_PLAYERS,
   MIN_PLAYERS,
-  MIN_SPIES,
 } from "./game-rules";
+import { toggleTimer, type GameTimer } from "./game-timer";
+import { generateLobbyCode } from "./lobby-code";
+import { ALL_LOCATIONS, DEFAULT_LOCATION_NAMES } from "./locations";
+import { notifyLobbyChanged } from "./realtime";
+import { redis } from "./redis";
 
 export interface Player {
   id: string;
@@ -27,22 +27,18 @@ export interface LobbySettings {
   spyCount: number;
 }
 
-export interface Lobby {
+export interface Lobby extends GameTimer {
   code: string;
+  /** Incremented by every update, to detect concurrent ones. */
   version: number;
   players: Player[];
   status: GameStatus;
   location?: string;
-  // Server timestamp for the start of the current running timer segment.
-  timerStartTime?: number;
-  // Elapsed milliseconds accumulated before the current timer segment.
-  timerAccumulated?: number;
-  isPaused: boolean;
   settings: LobbySettings;
 }
 
-const LOBBY_TTL = 86400; // 24 hours in seconds
-const UPDATE_RETRY_ATTEMPTS = 30;
+const LOBBY_TTL_SECONDS = 86400;
+const UPDATE_ATTEMPTS = 30;
 
 const COMPARE_AND_SET_LOBBY_SCRIPT = `
 local current = redis.call("get", KEYS[1])
@@ -50,7 +46,7 @@ if not current then
   return -1
 end
 local lobby = cjson.decode(current)
-local current_version = tonumber(lobby.version or 0)
+local current_version = tonumber(lobby.version)
 local expected_version = tonumber(ARGV[1])
 if current_version ~= expected_version then
   return 0
@@ -65,10 +61,7 @@ end
 return 1
 `;
 
-const getLobbyKey = (code: string) => `lobby:${normalizeLobbyCode(code)}`;
-
-const pickRandom = <T>(items: readonly T[]): T | undefined =>
-  items[Math.floor(Math.random() * items.length)];
+const getLobbyKey = (code: string) => `lobby:${code}`;
 
 /** Fisher-Yates shuffle returning a new array of the same element references. */
 const shuffle = <T>(items: readonly T[]): T[] => {
@@ -85,66 +78,40 @@ const waitForRetry = () =>
     setTimeout(resolve, 5 + Math.floor(Math.random() * 15)),
   );
 
-const compareAndSetLobby = async (
-  code: string,
-  expectedVersion: number,
-  lobby?: Lobby,
-) => {
-  return redis.eval<string[], number>(
-    COMPARE_AND_SET_LOBBY_SCRIPT,
-    [getLobbyKey(code)],
-    [
-      expectedVersion.toString(),
-      lobby ? JSON.stringify(lobby) : "",
-      LOBBY_TTL.toString(),
-    ],
-  );
-};
+export type UpdateResult =
+  { success: true } | { success: false; reason: "not_found" | "rejected" };
 
-const isCurrentLobby = (lobby: Lobby): boolean =>
-  Number.isInteger(lobby.version) &&
-  lobby.players.every(
-    (player) =>
-      typeof player.sessionTokenHash === "string" &&
-      player.sessionTokenHash.length > 0,
-  );
-
-const getLobby = async (code: string): Promise<Lobby | undefined> => {
-  // A plain read, so polling never counts as a Redis write. The expiration
-  // window is renewed by every mutation instead.
-  const lobby = await redis.get<Lobby>(getLobbyKey(code));
-  return lobby && isCurrentLobby(lobby) ? lobby : undefined;
-};
-
-type UpdateResult =
-  | { success: false; reason: "not_found" }
-  | { success: false; reason: "rejected" }
-  | { success: true; lobby: Lobby };
-
+/**
+ * Applies `updater` to the stored lobby, retrying if someone else changed it in
+ * the meantime. The updater edits the lobby in place, or returns false to
+ * refuse the change. A lobby left without players is deleted.
+ */
 const updateLobby = async (
   code: string,
-  updater: (lobby: Lobby) => void | boolean | Promise<void | boolean>,
+  updater: (lobby: Lobby) => void | false,
 ): Promise<UpdateResult> => {
-  for (let attempt = 0; attempt < UPDATE_RETRY_ATTEMPTS; attempt++) {
+  for (let attempt = 0; attempt < UPDATE_ATTEMPTS; attempt++) {
     const lobby = await redis.get<Lobby>(getLobbyKey(code));
-    if (!lobby || !isCurrentLobby(lobby)) {
-      return { success: false, reason: "not_found" };
-    }
+    if (!lobby) return { success: false, reason: "not_found" };
 
     const expectedVersion = lobby.version;
-    const result = await updater(lobby);
-    if (result === false) return { success: false, reason: "rejected" };
+    if (updater(lobby) === false) return { success: false, reason: "rejected" };
 
-    lobby.version = expectedVersion + 1;
-    const writeResult = await compareAndSetLobby(
-      code,
-      expectedVersion,
-      lobby.players.length > 0 ? lobby : undefined,
+    lobby.version++;
+    const isEmpty = lobby.players.length === 0;
+    const writeResult = await redis.eval<string[], number>(
+      COMPARE_AND_SET_LOBBY_SCRIPT,
+      [getLobbyKey(code)],
+      [
+        expectedVersion.toString(),
+        isEmpty ? "" : JSON.stringify(lobby),
+        LOBBY_TTL_SECONDS.toString(),
+      ],
     );
 
     if (writeResult === 1) {
-      if (lobby.players.length > 0) notifyLobbyChanged(code, lobby.version);
-      return { success: true, lobby };
+      if (!isEmpty) notifyLobbyChanged(code, lobby.version);
+      return { success: true };
     }
     if (writeResult === -1) return { success: false, reason: "not_found" };
 
@@ -154,8 +121,21 @@ const updateLobby = async (
   throw new Error("Lobby is busy. Please try again.");
 };
 
-const getCaller = (lobby: Lobby, sessionTokenHash: string) =>
+const findCaller = (lobby: Lobby, sessionTokenHash: string) =>
   lobby.players.find((player) => player.sessionTokenHash === sessionTokenHash);
+
+/** An update only the host may make, and only while the lobby is in `status`. */
+const updateLobbyAsHost = (
+  code: string,
+  sessionTokenHash: string,
+  status: GameStatus,
+  updater: (lobby: Lobby, host: Player) => void | false,
+) =>
+  updateLobby(code, (lobby) => {
+    const caller = findCaller(lobby, sessionTokenHash);
+    if (!caller?.isHost || lobby.status !== status) return false;
+    return updater(lobby, caller);
+  });
 
 export const store = {
   createLobby: async (
@@ -169,244 +149,155 @@ export const store = {
       sessionTokenHash,
     };
 
-    // Generate a unique lobby code using an atomic Redis "set if not exists".
-    // Retry if the generated code is already taken.
-    let lobby: Lobby | null = null;
-    while (!lobby) {
-      const code = generateLobbyCode();
-      const candidate: Lobby = {
-        code,
+    for (;;) {
+      const lobby: Lobby = {
+        code: generateLobbyCode(),
         version: 0,
         players: [host],
         status: "LOBBY",
         isPaused: false,
         settings: {
-          selectedLocations: [...DEFAULT_LOCATION_NAMES],
+          selectedLocations: DEFAULT_LOCATION_NAMES,
           timerDuration: DEFAULT_TIMER_MINUTES,
           spyCount: DEFAULT_SPY_COUNT,
         },
       };
 
-      const result = await redis.set(getLobbyKey(code), candidate, {
-        ex: LOBBY_TTL,
+      // `nx` refuses a code that is already in use, so try another one.
+      const result = await redis.set(getLobbyKey(lobby.code), lobby, {
+        ex: LOBBY_TTL_SECONDS,
         nx: true,
       });
-
-      if (result === "OK") {
-        lobby = candidate;
-      }
+      if (result === "OK") return lobby;
     }
-
-    return lobby;
   },
 
   joinLobby: async (
     code: string,
     playerName: string,
     sessionTokenHash: string,
-  ): Promise<{ lobby: Lobby; playerId: string } | { error: string }> => {
-    let playerId: string | undefined;
-    let joinError: string | undefined;
+  ): Promise<{ success: true } | { error: string }> => {
+    let error = "Lobby not found";
 
     const result = await updateLobby(code, (lobby) => {
       if (lobby.status !== "LOBBY") {
-        joinError = "Game already in progress";
+        error = "Game already in progress";
         return false;
       }
 
       if (lobby.players.length >= MAX_PLAYERS) {
-        joinError = "Lobby is full";
+        error = "Lobby is full";
         return false;
       }
 
-      if (
-        lobby.players.some(
-          (p) => p.name.toLowerCase() === playerName.toLowerCase(),
-        )
-      ) {
-        joinError = "Name already taken in this lobby";
+      const name = playerName.toLowerCase();
+      if (lobby.players.some((p) => p.name.toLowerCase() === name)) {
+        error = "Name already taken in this lobby";
         return false;
       }
 
-      const player: Player = {
+      lobby.players.push({
         id: crypto.randomUUID(),
         name: playerName,
         isHost: false,
         sessionTokenHash,
-      };
-
-      lobby.players.push(player);
-      playerId = player.id;
+      });
     });
 
-    if (!result.success) {
-      if (result.reason === "not_found") return { error: "Lobby not found" };
-      return { error: joinError || "Unable to join lobby" };
-    }
-
-    if (!playerId) return { error: "Failed to create player" };
-    return { lobby: result.lobby, playerId };
+    return result.success ? { success: true } : { error };
   },
 
   getLobbyForSession: async (code: string, sessionTokenHash: string) => {
-    const lobby = await getLobby(code);
+    // A plain read, so polling never counts as a Redis write. The expiration
+    // window is renewed by every mutation instead.
+    const lobby = await redis.get<Lobby>(getLobbyKey(code));
     if (!lobby) return { error: "not_found" as const };
 
-    const player = getCaller(lobby, sessionTokenHash);
+    const player = findCaller(lobby, sessionTokenHash);
     if (!player) return { error: "unauthorized" as const };
 
     return { lobby, player };
   },
 
-  leaveLobby: async (code: string, sessionTokenHash: string) => {
-    return updateLobby(code, (lobby) => {
-      const caller = getCaller(lobby, sessionTokenHash);
+  leaveLobby: (code: string, sessionTokenHash: string) =>
+    updateLobby(code, (lobby) => {
+      const caller = findCaller(lobby, sessionTokenHash);
       if (!caller) return false;
 
-      lobby.players = lobby.players.filter((p) => p.id !== caller.id);
+      lobby.players = lobby.players.filter((p) => p !== caller);
 
-      const hostLeft = !lobby.players.some((p) => p.isHost);
-      if (hostLeft && lobby.players[0]) {
-        lobby.players[0].isHost = true;
-      }
-    });
-  },
+      const nextHost = lobby.players[0];
+      if (caller.isHost && nextHost) nextHost.isHost = true;
+    }),
 
-  startGame: async (code: string, sessionTokenHash: string) => {
-    return updateLobby(code, (lobby) => {
-      const caller = getCaller(lobby, sessionTokenHash);
-      if (!caller?.isHost) return false;
-      if (lobby.status !== "LOBBY") return false;
+  startGame: (code: string, sessionTokenHash: string) =>
+    updateLobbyAsHost(code, sessionTokenHash, "LOBBY", (lobby) => {
       if (lobby.players.length < MIN_PLAYERS) return false;
 
-      const spyCount = lobby.settings.spyCount;
-      if (spyCount < MIN_SPIES || spyCount >= lobby.players.length) {
-        return false;
-      }
+      const { selectedLocations, spyCount } = lobby.settings;
+      const [place] = shuffle(
+        ALL_LOCATIONS.filter((l) => selectedLocations.includes(l.location)),
+      );
+      if (!place) return false;
 
-      const availableLocations =
-        lobby.settings.selectedLocations.length > 0
-          ? lobby.settings.selectedLocations
-          : DEFAULT_LOCATION_NAMES;
-      const selectedLocationName = pickRandom(availableLocations);
-      const selectedLocation = findLocation(selectedLocationName);
-
-      if (!selectedLocation) {
-        console.error(
-          "Selected location not found in game data:",
-          selectedLocationName,
-        );
-        return false;
-      }
-
-      lobby.location = selectedLocation.location;
       lobby.status = "IN_PROGRESS";
-
+      lobby.location = place.location;
+      lobby.isPaused = false;
       lobby.timerStartTime = Date.now();
       lobby.timerAccumulated = 0;
-      lobby.isPaused = false;
 
       // Shuffling the players (rather than the roles) decides both who spies
       // and which role each remaining player gets.
-      const { roles } = selectedLocation;
       shuffle(lobby.players).forEach((player, index) => {
-        if (index < spyCount) {
-          player.isSpy = true;
-          player.role = undefined;
-        } else {
-          player.isSpy = false;
-          // Reuse role names when players outnumber the available roles.
-          player.role = roles[index % roles.length];
-        }
+        player.isSpy = index < spyCount;
+        // Reuse role names when players outnumber the available roles.
+        player.role = player.isSpy
+          ? undefined
+          : place.roles[index % place.roles.length];
       });
-    });
-  },
+    }),
 
-  togglePause: async (code: string, sessionTokenHash: string) => {
-    return updateLobby(code, (lobby) => {
-      const caller = getCaller(lobby, sessionTokenHash);
-      if (!caller?.isHost) return false;
+  togglePause: (code: string, sessionTokenHash: string) =>
+    updateLobbyAsHost(code, sessionTokenHash, "IN_PROGRESS", (lobby) => {
+      Object.assign(lobby, toggleTimer(lobby, Date.now()));
+    }),
 
-      if (lobby.status !== "IN_PROGRESS") return false;
-
-      if (lobby.isPaused) {
-        lobby.timerStartTime = Date.now();
-        lobby.isPaused = false;
-      } else {
-        const now = Date.now();
-        lobby.timerAccumulated =
-          (lobby.timerAccumulated || 0) + (now - (lobby.timerStartTime || now));
-        lobby.timerStartTime = undefined;
-        lobby.isPaused = true;
-      }
-    });
-  },
-
-  resetGame: async (code: string, sessionTokenHash: string) => {
-    return updateLobby(code, (lobby) => {
-      const caller = getCaller(lobby, sessionTokenHash);
-      if (!caller?.isHost) return false;
-      if (lobby.status !== "IN_PROGRESS") return false;
-
+  resetGame: (code: string, sessionTokenHash: string) =>
+    updateLobbyAsHost(code, sessionTokenHash, "IN_PROGRESS", (lobby) => {
       lobby.status = "LOBBY";
       lobby.location = undefined;
+      lobby.isPaused = false;
       lobby.timerStartTime = undefined;
       lobby.timerAccumulated = undefined;
-      lobby.isPaused = false;
-      lobby.players.forEach((p) => {
-        p.role = undefined;
-        p.isSpy = undefined;
-      });
-    });
-  },
+      for (const player of lobby.players) {
+        player.role = undefined;
+        player.isSpy = undefined;
+      }
+    }),
 
-  promoteHost: async (
-    code: string,
-    sessionTokenHash: string,
-    newHostId: string,
-  ) => {
-    return updateLobby(code, (lobby) => {
-      const caller = getCaller(lobby, sessionTokenHash);
-      if (!caller?.isHost) return false;
-      if (lobby.status !== "LOBBY") return false;
-
+  promoteHost: (code: string, sessionTokenHash: string, newHostId: string) =>
+    updateLobbyAsHost(code, sessionTokenHash, "LOBBY", (lobby, host) => {
       const newHost = lobby.players.find((p) => p.id === newHostId);
-      if (!newHost || newHost.id === caller.id) return false;
+      if (!newHost) return false;
 
-      lobby.players.forEach((p) => (p.isHost = false));
-
+      host.isHost = false;
       newHost.isHost = true;
-    });
-  },
+    }),
 
-  kickPlayer: async (
-    code: string,
-    sessionTokenHash: string,
-    playerId: string,
-  ) => {
-    return updateLobby(code, (lobby) => {
-      const caller = getCaller(lobby, sessionTokenHash);
-      if (!caller?.isHost) return false;
-      if (lobby.status !== "LOBBY") return false;
+  kickPlayer: (code: string, sessionTokenHash: string, playerId: string) =>
+    updateLobbyAsHost(code, sessionTokenHash, "LOBBY", (lobby, host) => {
+      const target = lobby.players.find((p) => p.id === playerId);
+      if (!target || target === host) return false;
 
-      const playerToKick = lobby.players.find((p) => p.id === playerId);
-      if (!playerToKick || playerToKick.isHost) return false;
+      lobby.players = lobby.players.filter((p) => p !== target);
+    }),
 
-      lobby.players = lobby.players.filter((p) => p.id !== playerId);
-    });
-  },
-
-  updateSettings: async (
+  updateSettings: (
     code: string,
     sessionTokenHash: string,
     settings: Partial<LobbySettings>,
-  ) => {
-    return updateLobby(code, (lobby) => {
-      const caller = getCaller(lobby, sessionTokenHash);
-      if (!caller?.isHost) return false;
-      if (lobby.status !== "LOBBY") return false;
-
-      lobby.settings = { ...lobby.settings, ...settings };
-    });
-  },
+  ) =>
+    updateLobbyAsHost(code, sessionTokenHash, "LOBBY", (lobby) => {
+      Object.assign(lobby.settings, settings);
+    }),
 };

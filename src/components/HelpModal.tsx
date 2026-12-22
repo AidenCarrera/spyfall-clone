@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useParams } from "next/navigation";
 import { BookOpen, Lightbulb } from "lucide-react";
 import { Button, buttonClassName } from "./Button";
 import { Modal, ModalHeader } from "./Modal";
@@ -39,7 +39,8 @@ function Step({
 }
 
 export function HelpModal({ isOpen, onClose }: HelpModalProps) {
-  const pathname = usePathname();
+  // Lets the rules page link back to the lobby they were opened from.
+  const { code } = useParams<{ code?: string }>();
 
   return (
     <Modal
@@ -56,7 +57,7 @@ export function HelpModal({ isOpen, onClose }: HelpModalProps) {
       />
 
       <div className="space-y-7 overflow-y-auto overscroll-contain px-5 py-6 leading-relaxed text-ink-200 sm:px-6">
-        <p className="rounded-xl border border-white/[0.06] bg-white/[0.03] p-4 text-ink-200">
+        <p className="rounded-xl border border-white/6 bg-white/3 p-4 text-ink-200">
           <strong className="text-paper-50">Spyfall</strong> is a social
           deduction game where one player is the spy and doesn&apos;t know the
           location. Everyone else sees the location and has a role. The
@@ -122,7 +123,7 @@ export function HelpModal({ isOpen, onClose }: HelpModalProps) {
 
         <div className="rounded-xl border border-brass-400/20 bg-linear-to-br from-brass-400/10 to-transparent p-4">
           <h3 className="flex items-center gap-2 font-display text-xl font-bold uppercase tracking-[0.04em] text-brass-300">
-            <Lightbulb aria-hidden="true" className="size-5" />
+            <Lightbulb className="size-5" />
             <span className="sr-only">6. </span>
             Tips
           </h3>
@@ -135,18 +136,13 @@ export function HelpModal({ isOpen, onClose }: HelpModalProps) {
         </div>
       </div>
 
-      <div className="flex flex-col-reverse gap-3 border-t border-white/[0.07] bg-ink-950/40 p-4 sm:flex-row sm:justify-end">
+      <div className="flex flex-col-reverse gap-3 border-t border-white/7 bg-ink-950/40 p-4 sm:flex-row sm:justify-end">
         <Button onClick={onClose} variant="secondary">
           Close
         </Button>
         <Link
-          href={{
-            pathname: "/rules",
-            query: pathname.startsWith("/lobby/")
-              ? { returnTo: pathname }
-              : undefined,
-          }}
-          className={buttonClassName({ variant: "primary" })}
+          href={code ? `/rules?code=${code}` : "/rules"}
+          className={buttonClassName()}
         >
           View Full Rules
         </Link>

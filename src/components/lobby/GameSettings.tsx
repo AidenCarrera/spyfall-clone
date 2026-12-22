@@ -1,69 +1,48 @@
-"use client";
-
-import { useId, useState, type ReactNode } from "react";
-import { motion } from "motion/react";
-import {
-  MapPinned,
-  Minus,
-  Plus,
-  Settings,
-  SlidersHorizontal,
-  Timer,
-} from "lucide-react";
-import type { KeyedMutator } from "swr";
-import { Card } from "@/components/Card";
-import { Button } from "@/components/Button";
-import { EditLocationsModal } from "@/components/EditLocationsModal";
-import { SpyMark } from "@/components/SpyMark";
+import { useState, type ReactNode } from "react";
+import { MapPinned, Settings, SlidersHorizontal, Timer } from "lucide-react";
 import { updateSettingsAction } from "@/app/actions";
-import type { ClientLobbyState, LobbyStateResponse } from "@/lib/lobby-state";
-import {
-  MAX_SPIES,
-  MAX_TIMER_MINUTES,
-  MIN_SPIES,
-  MIN_TIMER_MINUTES,
-} from "@/lib/game-rules";
+import { Button } from "@/components/Button";
+import { Card } from "@/components/Card";
+import { SpyMark } from "@/components/SpyMark";
+import type { ClientLobbyState, UpdateLobby } from "@/lib/lobby-state";
+import type { LobbySettings } from "@/lib/store";
 import { cn } from "@/lib/ui";
+import { EditLocationsModal } from "./EditLocationsModal";
+import { SpyCountPicker, SpyIcons } from "./SpyCountPicker";
+import { TimerStepper } from "./TimerStepper";
 
-const SPY_COUNT_OPTIONS = Array.from(
-  { length: MAX_SPIES - MIN_SPIES + 1 },
-  (_, index) => MIN_SPIES + index,
-);
+const TIMER_LABEL_ID = "timer-setting-label";
+const SPIES_LABEL_ID = "spies-setting-label";
 
-function spyCountLabel(count: number) {
-  return `${count} ${count === 1 ? "spy" : "spies"}`;
-}
-
-function SpyIcons({ count }: { count: number }) {
-  return (
-    <span className="flex items-center gap-1">
-      {Array.from({ length: count }, (_, index) => (
-        <SpyMark key={index} className="size-6" />
-      ))}
-    </span>
-  );
+interface SettingRowProps {
+  label: string;
+  labelId?: string;
+  icon: ReactNode;
+  className?: string;
+  children: ReactNode;
 }
 
 function SettingRow({
-  labelId,
   label,
+  labelId,
   icon,
+  className,
   children,
-}: {
-  labelId: string;
-  label: string;
-  icon: ReactNode;
-  children: ReactNode;
-}) {
+}: SettingRowProps) {
   return (
-    <div className="flex min-h-14 items-center justify-between gap-4 py-3 first:pt-0">
+    <div
+      className={cn(
+        "flex min-h-14 items-center justify-between gap-4 py-3 first:pt-0",
+        className,
+      )}
+    >
       <span
         id={labelId}
         className="flex items-center gap-2.5 text-[0.95rem] font-medium text-ink-200"
       >
         <span
           aria-hidden="true"
-          className="hidden text-ink-400 sm:flex [&>*]:size-4"
+          className="hidden text-ink-400 sm:flex *:size-4"
         >
           {icon}
         </span>
@@ -74,99 +53,35 @@ function SettingRow({
   );
 }
 
-const stepperButtonClassName =
-  "flex size-8 sm:size-9 items-center justify-center rounded-lg text-ink-200 transition-[background-color,color,transform] duration-150 hover:bg-white/[0.08] hover:text-white active:scale-90 disabled:pointer-events-none disabled:opacity-35";
-
 interface GameSettingsProps {
   lobby: ClientLobbyState;
-  mutate: KeyedMutator<LobbyStateResponse>;
+  updateLobby: UpdateLobby;
 }
 
-export function GameSettings({ lobby, mutate }: GameSettingsProps) {
-  const [isEditLocationsOpen, setIsEditLocationsOpen] = useState(false);
-  const idPrefix = useId();
-  const isHost = lobby.me.isHost;
-  const updateSettings = async (
-    settings: Parameters<typeof updateSettingsAction>[1],
-  ) => {
-    await mutate(
-      (current) =>
-        current?.lobby
-          ? {
-              ...current,
-              lobby: { ...current.lobby, ...settings },
-            }
-          : current,
-      { revalidate: false },
-    );
-    await updateSettingsAction(lobby.code, settings);
-    await mutate();
-  };
+export function GameSettings({ lobby, updateLobby }: GameSettingsProps) {
+  const [isEditingLocations, setIsEditingLocations] = useState(false);
+  const { isHost } = lobby.me;
 
-  const timerLabelId = `${idPrefix}-timer`;
-  const spiesLabelId = `${idPrefix}-spies`;
+  const updateSettings = (settings: Partial<LobbySettings>) =>
+    updateLobby(
+      () => updateSettingsAction(lobby.code, settings),
+      (current) => ({ ...current, ...settings }),
+    );
 
   return (
     <Card title="Game Settings" icon={<SlidersHorizontal />}>
-      <div className="divide-y divide-white/[0.06]">
+      <div className="divide-y divide-white/6">
         <SettingRow
-          labelId={timerLabelId}
           label="Timer Duration (mins)"
+          labelId={TIMER_LABEL_ID}
           icon={<Timer />}
         >
           {isHost ? (
-            <div
-              role="group"
-              aria-labelledby={timerLabelId}
-              className="flex shrink-0 items-center rounded-xl border border-white/10 bg-ink-950/60 p-1 shadow-[inset_0_2px_6px_rgb(0_0_0/0.4)]"
-            >
-              <button
-                type="button"
-                aria-label="Decrease timer"
-                disabled={lobby.timerDuration <= MIN_TIMER_MINUTES}
-                onClick={() =>
-                  updateSettings({
-                    timerDuration: Math.max(
-                      MIN_TIMER_MINUTES,
-                      lobby.timerDuration - 1,
-                    ),
-                  })
-                }
-                className={stepperButtonClassName}
-              >
-                <Minus aria-hidden="true" className="size-4" strokeWidth={3} />
-              </button>
-              <span
-                aria-live="polite"
-                className="w-9 overflow-hidden text-center sm:w-11 font-mono text-xl font-bold tabular-nums text-brass-300"
-              >
-                <motion.span
-                  key={lobby.timerDuration}
-                  className="inline-block"
-                  initial={{ opacity: 0, scale: 0.6 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ type: "spring", stiffness: 600, damping: 26 }}
-                >
-                  {lobby.timerDuration}
-                </motion.span>
-              </span>
-              <button
-                type="button"
-                aria-label="Increase timer"
-                disabled={lobby.timerDuration >= MAX_TIMER_MINUTES}
-                onClick={() =>
-                  updateSettings({
-                    timerDuration: Math.min(
-                      MAX_TIMER_MINUTES,
-                      lobby.timerDuration + 1,
-                    ),
-                  })
-                }
-                className={stepperButtonClassName}
-              >
-                <Plus aria-hidden="true" className="size-4" strokeWidth={3} />
-              </button>
-            </div>
+            <TimerStepper
+              labelledBy={TIMER_LABEL_ID}
+              minutes={lobby.timerDuration}
+              onChange={(timerDuration) => updateSettings({ timerDuration })}
+            />
           ) : (
             <span className="font-mono text-xl font-bold tabular-nums text-brass-300">
               {lobby.timerDuration} min
@@ -174,68 +89,26 @@ export function GameSettings({ lobby, mutate }: GameSettingsProps) {
           )}
         </SettingRow>
 
-        <SettingRow labelId={spiesLabelId} label="Spies" icon={<SpyMark />}>
+        <SettingRow label="Spies" labelId={SPIES_LABEL_ID} icon={<SpyMark />}>
           {isHost ? (
-            <div
-              role="group"
-              aria-labelledby={spiesLabelId}
-              className="flex shrink-0 items-center gap-2"
-            >
-              {SPY_COUNT_OPTIONS.map((count) => {
-                const isSelected = lobby.spyCount === count;
-                return (
-                  <button
-                    type="button"
-                    key={count}
-                    onClick={() => updateSettings({ spyCount: count })}
-                    aria-pressed={isSelected}
-                    aria-label={spyCountLabel(count)}
-                    className={cn(
-                      "flex h-11 items-center gap-2.5 rounded-xl border px-3 transition-[background-color,border-color,color,box-shadow,transform] duration-200 active:scale-95",
-                      isSelected
-                        ? "border-crimson-400/60 bg-crimson-500/15 text-crimson-400 shadow-[0_0_0_3px_rgb(217_43_57/0.12)]"
-                        : "border-white/12 bg-ink-950/40 text-ink-400 hover:border-white/20 hover:text-ink-200",
-                    )}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        "flex size-3.5 items-center justify-center rounded-full border-2 transition-colors",
-                        isSelected ? "border-crimson-400" : "border-ink-400",
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "size-1.5 rounded-full bg-crimson-400 transition-transform duration-200",
-                          isSelected ? "scale-100" : "scale-0",
-                        )}
-                      />
-                    </span>
-                    <SpyIcons count={count} />
-                  </button>
-                );
-              })}
-            </div>
+            <SpyCountPicker
+              labelledBy={SPIES_LABEL_ID}
+              spyCount={lobby.spyCount}
+              onChange={(spyCount) => updateSettings({ spyCount })}
+            />
           ) : (
-            <span
-              role="img"
-              aria-label={spyCountLabel(lobby.spyCount)}
-              className="px-2 py-1 text-crimson-400"
-            >
+            <span className="px-2 py-1 text-crimson-400">
               <SpyIcons count={lobby.spyCount} />
             </span>
           )}
         </SettingRow>
 
         <div className="flex flex-col gap-3 pt-3">
-          <div className="flex min-h-11 items-center justify-between gap-4">
-            <span className="flex items-center gap-2.5 text-[0.95rem] font-medium text-ink-200">
-              <MapPinned
-                aria-hidden="true"
-                className="hidden size-4 text-ink-400 sm:block"
-              />
-              Locations
-            </span>
+          <SettingRow
+            label="Locations"
+            icon={<MapPinned />}
+            className="min-h-11 py-0"
+          >
             <span
               className={cn(
                 "font-mono tabular-nums text-brass-300",
@@ -246,24 +119,24 @@ export function GameSettings({ lobby, mutate }: GameSettingsProps) {
             >
               {lobby.selectedLocations.length} selected
             </span>
-          </div>
+          </SettingRow>
 
           {isHost && (
             <>
               <Button
                 variant="secondary"
                 fullWidth
-                onClick={() => setIsEditLocationsOpen(true)}
+                onClick={() => setIsEditingLocations(true)}
               >
-                <Settings aria-hidden="true" className="size-4" />
+                <Settings className="size-4" />
                 Edit Locations
               </Button>
 
               <EditLocationsModal
-                isOpen={isEditLocationsOpen}
-                onClose={() => setIsEditLocationsOpen(false)}
+                isOpen={isEditingLocations}
+                onClose={() => setIsEditingLocations(false)}
                 selectedLocations={lobby.selectedLocations}
-                onUpdate={(selectedLocations) =>
+                onSave={(selectedLocations) =>
                   updateSettings({ selectedLocations })
                 }
               />

@@ -1,18 +1,14 @@
 import { CircleHelp } from "lucide-react";
-import { Wordmark } from "@/components/Wordmark";
 import { cn } from "@/lib/ui";
+import { HelpButton } from "./HelpButton";
+import { Wordmark } from "./Wordmark";
 
 interface GameHeaderProps {
   onLeave: () => void;
-  onHelp: () => void;
   className?: string;
 }
 
-export function GameHeader({
-  onLeave,
-  onHelp,
-  className = "",
-}: GameHeaderProps) {
+export function GameHeader({ onLeave, className }: GameHeaderProps) {
   return (
     <header className={cn("flex items-center justify-between", className)}>
       <button
@@ -23,14 +19,10 @@ export function GameHeader({
       >
         <Wordmark className="text-[2rem]" />
       </button>
-      <button
-        type="button"
-        onClick={onHelp}
-        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] pl-2.5 pr-3.5 text-sm font-medium text-ink-200 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
-      >
-        <CircleHelp aria-hidden="true" className="size-4 text-brass-400" />
+      <HelpButton className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/10 bg-white/4 pl-2.5 pr-3.5 text-sm font-medium text-ink-200 transition-colors hover:border-white/20 hover:bg-white/8 hover:text-white">
+        <CircleHelp className="size-4 text-brass-400" />
         Help
-      </button>
+      </HelpButton>
     </header>
   );
 }

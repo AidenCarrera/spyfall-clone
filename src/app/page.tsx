@@ -1,23 +1,23 @@
-"use client";
-
-import { useState } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { BookOpen, LogIn, Plus } from "lucide-react";
-import { Button, buttonClassName } from "@/components/Button";
+import { buttonClassName } from "@/components/Button";
 import { Card } from "@/components/Card";
-import { HelpModal } from "@/components/HelpModal";
+import { HelpButton } from "@/components/HelpButton";
 import { HeroDeck } from "@/components/HeroDeck";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Wordmark } from "@/components/Wordmark";
 import { stagger } from "@/lib/ui";
 
-export default function Home() {
-  const [isHelpOpen, setIsHelpOpen] = useState(false);
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
+export default function Home() {
   return (
     <main className="flex min-h-dvh flex-col overflow-x-clip px-4 py-6 sm:py-8">
       <div className="mx-auto grid w-full max-w-5xl flex-1 content-center items-center gap-6 sm:gap-10 lg:grid-cols-[1fr_1fr] lg:gap-12">
-        <HeroDeck className="mx-auto h-40 w-full max-w-80 [--deck-card-width:6rem] sm:h-52 sm:max-w-md sm:[--deck-card-width:7.75rem] lg:h-[22rem] lg:max-w-none lg:[--deck-card-width:11.5rem]" />
+        <HeroDeck className="mx-auto h-40 w-full max-w-80 [--deck-card-width:6rem] sm:h-52 sm:max-w-md sm:[--deck-card-width:7.75rem] lg:h-88 lg:max-w-none lg:[--deck-card-width:11.5rem]" />
 
         <section className="mx-auto w-full max-w-md space-y-7 text-center">
           <div className="space-y-4">
@@ -41,13 +41,9 @@ export default function Home() {
           >
             <Link
               href="/create"
-              className={buttonClassName({
-                fullWidth: true,
-                variant: "primary",
-                size: "lg",
-              })}
+              className={buttonClassName({ fullWidth: true, size: "lg" })}
             >
-              <Plus aria-hidden="true" className="size-5" strokeWidth={2.75} />
+              <Plus className="size-5" strokeWidth={2.75} />
               Create New Game
             </Link>
 
@@ -65,19 +61,20 @@ export default function Home() {
                 size: "lg",
               })}
             >
-              <LogIn aria-hidden="true" className="size-5" strokeWidth={2.5} />
+              <LogIn className="size-5" strokeWidth={2.5} />
               Join Existing Game
             </Link>
 
-            <Button
-              fullWidth
-              variant="ghost"
-              className="mt-1"
-              onClick={() => setIsHelpOpen(true)}
+            <HelpButton
+              className={buttonClassName({
+                fullWidth: true,
+                variant: "ghost",
+                className: "mt-1",
+              })}
             >
-              <BookOpen aria-hidden="true" className="size-5 text-brass-400" />
+              <BookOpen className="size-5 text-brass-400" />
               Quick Rules
-            </Button>
+            </HelpButton>
           </Card>
 
           <p
@@ -90,8 +87,6 @@ export default function Home() {
       </div>
 
       <SiteFooter compact />
-
-      <HelpModal isOpen={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
     </main>
   );
 }

@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { getSessionCookieName, hashSessionToken } from "@/lib/auth";
+import { getSessionCookieName, hashSessionToken } from "@/lib/session";
 import { store, type Lobby } from "@/lib/store";
 import { fakeRedis } from "./fake-redis";
 

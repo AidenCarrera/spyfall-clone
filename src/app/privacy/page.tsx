@@ -2,21 +2,12 @@ import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { BackLink } from "@/components/BackLink";
 import { SiteFooter } from "@/components/SiteFooter";
-import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
     "Learn what information Spyfall Online processes and how game and browser data are handled.",
-  alternates: {
-    canonical: "/privacy",
-  },
-  openGraph: {
-    title: `Privacy Policy | ${SITE_NAME}`,
-    description:
-      "Learn what information Spyfall Online processes and how game and browser data are handled.",
-    url: "/privacy",
-  },
+  alternates: { canonical: "/privacy" },
 };
 
 function PolicySection({
@@ -59,7 +50,7 @@ export default function PrivacyPage() {
           </p>
         </header>
 
-        <div className="divide-y divide-white/[0.07] rounded-3xl border border-white/[0.07] bg-ink-850/80 px-6 sm:px-8">
+        <div className="divide-y divide-white/7 rounded-3xl border border-white/7 bg-ink-850/80 px-6 sm:px-8">
           <PolicySection id="information" title="Information we process">
             When you play, the site processes your display name, room code, game
             settings, assigned role, and other lobby state needed to run the

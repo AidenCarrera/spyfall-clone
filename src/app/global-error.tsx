@@ -1,18 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
-
-export default function GlobalError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
-  useEffect(() => {
-    console.error("Global error:", error);
-  }, [error]);
-
+// Shown when the root layout itself fails, so it cannot rely on the app's fonts
+// or stylesheet.
+export default function GlobalError({ retry }: { retry: () => void }) {
   return (
     <html lang="en">
       <head>
@@ -52,7 +42,7 @@ export default function GlobalError({
           </p>
           <button
             type="button"
-            onClick={reset}
+            onClick={retry}
             style={{
               marginTop: "1.5rem",
               cursor: "pointer",

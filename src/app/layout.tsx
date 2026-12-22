@@ -5,9 +5,10 @@ import {
   Geist,
   Geist_Mono,
 } from "next/font/google";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import { Providers } from "@/components/Providers";
 import { VercelAnalytics } from "@/components/VercelAnalytics";
+import { MAX_PLAYERS, MIN_PLAYERS } from "@/lib/game-rules";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -56,13 +57,9 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: SITE_NAME }],
   creator: SITE_NAME,
-  alternates: {
-    canonical: "/",
-  },
+  // Pages should not define `openGraph` themselves, as that would replace all of
+  // this. Social titles and descriptions already come from each page's own.
   openGraph: {
-    title: "Spyfall - Free Multiplayer Party Game",
-    description: SITE_DESCRIPTION,
-    url: "/",
     type: "website",
     locale: "en_US",
     siteName: SITE_NAME,
@@ -75,12 +72,7 @@ export const metadata: Metadata = {
       },
     ],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Spyfall - Free Multiplayer Party Game",
-    description: SITE_DESCRIPTION,
-    images: ["/og-image.png"],
-  },
+  twitter: { card: "summary_large_image" },
   verification: {
     google: "ivXP4BMnsO5q10Rcb1-RDmAgpQmwBQR-d4ckfFDQB9c",
   },
@@ -89,15 +81,33 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: "#0b0d14",
   colorScheme: "dark",
-  width: "device-width",
-  initialScale: 1,
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": ["VideoGame", "WebApplication"],
+  name: SITE_NAME,
+  url: SITE_URL,
+  description: SITE_DESCRIPTION,
+  applicationCategory: "GameApplication",
+  operatingSystem: "Any",
+  browserRequirements: "Requires JavaScript",
+  inLanguage: "en",
+  genre: ["Party game", "Social deduction game"],
+  numberOfPlayers: {
+    "@type": "QuantitativeValue",
+    minValue: MIN_PLAYERS,
+    maxValue: MAX_PLAYERS,
+  },
+  offers: {
+    "@type": "Offer",
+    price: 0,
+    priceCurrency: "USD",
+  },
+  image: `${SITE_URL}/og-image.png`,
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
@@ -108,32 +118,7 @@ export default function RootLayout({
         <Providers>{children}</Providers>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": ["VideoGame", "WebApplication"],
-              name: SITE_NAME,
-              alternateName: "Spyfall",
-              url: SITE_URL,
-              description: SITE_DESCRIPTION,
-              applicationCategory: "GameApplication",
-              operatingSystem: "Any",
-              browserRequirements: "Requires JavaScript",
-              inLanguage: "en",
-              genre: ["Party game", "Social deduction game"],
-              numberOfPlayers: {
-                "@type": "QuantitativeValue",
-                minValue: 3,
-                maxValue: 12,
-              },
-              offers: {
-                "@type": "Offer",
-                price: 0,
-                priceCurrency: "USD",
-              },
-              image: `${SITE_URL}/og-image.png`,
-            }),
-          }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
         <VercelAnalytics />
       </body>
