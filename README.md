@@ -44,8 +44,8 @@ The goal of this project is to make playing Spyfall with friends quick and easy.
 
 ### Prerequisites
 
-- **Node.js 24 LTS**, pinned in [`.node-version`](.node-version) (read by fnm and most Node version managers)
-- **pnpm via Corepack**, pinned by the `packageManager` field in [`package.json`](package.json)
+- **Node.js 26 LTS**, pinned in [`.node-version`](.node-version) (read by fnm and most Node version managers)
+- **pnpm 12**, pinned by the `packageManager` field in [`package.json`](package.json)
 - **Upstash Redis** database
 - **Pusher Channels** app (optional, for instant updates)
 
@@ -58,14 +58,14 @@ The goal of this project is to make playing Spyfall with friends quick and easy.
    cd spyfall-clone
    ```
 
-2. **Select Node.js and pnpm:**
+2. **Install Node.js and pnpm:**
 
    ```sh
    fnm use --install-if-missing   # reads .node-version
-   corepack enable                # once per Node install; provides the pinned pnpm
+   npm install -g pnpm            # skip if pnpm is already installed
    ```
 
-   Corepack ships with Node.js 24. Running `fnm install --corepack-enabled` enables it automatically for new installs.
+   pnpm switches to the version pinned in `package.json` automatically.
 
 3. **Install dependencies:**
 
