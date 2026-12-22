@@ -108,9 +108,11 @@
     }
   }
 
+  /* Never start at 0: browsers don't count fully transparent content as painted,
+     which delays or loses First and Largest Contentful Paint. */
   @keyframes page-enter {
     from {
-      opacity: 0;
+      opacity: 0.5;
     }
   }
 
@@ -332,10 +334,11 @@
   }
 }
 
+/* Fans out from a visible stack. No fade from 0, as a card is the homepage's
+   Largest Contentful Paint. */
 @keyframes deal-in {
   from {
-    opacity: 0;
-    transform: translate(-50%, 70%) rotate(0deg);
+    transform: translate(-50%, 12%) rotate(0deg);
   }
 }
 
