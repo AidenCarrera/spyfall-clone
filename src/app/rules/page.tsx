@@ -298,9 +298,7 @@ export default function RulesPage() {
                   <div key={location} className="border-t border-white/7 py-3">
                     <dt className="font-semibold text-paper-50">{location}</dt>
                     <dd className="mt-1 text-sm leading-relaxed text-ink-300">
-                      {/* Some roles are listed twice because two players can
-                          get them. */}
-                      {[...new Set(roles)].join(", ")}
+                      {roles.join(", ")}
                     </dd>
                   </div>
                 ))}
