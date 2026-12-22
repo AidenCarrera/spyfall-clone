@@ -102,15 +102,16 @@
       ]
     },
     {
-      "location": "Medieval Castle",
+      "location": "Renaissance Fair",
       "roles": [
-        "Monk",
-        "Prisoner",
-        "Servant",
-        "Bishop",
-        "Squire",
-        "Archer",
-        "Knight"
+        "Jouster",
+        "King",
+        "Jester",
+        "Blacksmith",
+        "Fortune Teller",
+        "Turkey Leg Vendor",
+        "Musician",
+        "Tourist"
       ]
     },
     {
@@ -285,7 +286,7 @@
         "Tire Technician",
         "Biker",
         "Car Owner",
-        "Car Wash Attendant",
+        "Receptionist",
         "Tow Truck Driver",
         "Mechanic"
       ]
@@ -660,7 +661,7 @@
       ]
     },
     {
-      "location": "The United Nations",
+      "location": "United Nations",
       "roles": [
         "Diplomat",
         "Interpreter",
@@ -671,7 +672,8 @@
         "Speaker",
         "Secretary-General",
         "Lobbyist",
-        "World Leader"
+        "World Leader",
+        "Protester"
       ]
     },
     {
